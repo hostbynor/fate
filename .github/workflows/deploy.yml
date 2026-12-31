@@ -64,22 +64,19 @@ jobs:
     needs: build-and-push
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
-      - name: Check GitOps credentials
-        id: check
+      - name: Verify GitOps credentials
         env:
           APP_ID: ${{ secrets.GITOPS_APP_ID }}
           APP_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
         run: |
           if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "Skipping deploy-gitops: GITOPS_APP_ID/GITOPS_APP_PRIVATE_KEY not configured."
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "::error::GITOPS_APP_ID and GITOPS_APP_PRIVATE_KEY secrets are required for deploy-gitops on main."
+            exit 1
           fi
 
       - name: Generate GitHub App token
-        if: steps.check.outputs.enabled == 'true'
         id: app-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v1
         with:
@@ -89,7 +86,6 @@ jobs:
           repositories: nor_server
 
       - name: Checkout GitOps repo
-        if: steps.check.outputs.enabled == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ env.GITOPS_REPO }}
@@ -97,24 +93,45 @@ jobs:
           path: gitops
 
       - name: Update Kustomize image tag and push to main
-        if: steps.check.outputs.enabled == 'true'
         env:
+          IMAGE_NAME: ${{ needs.build-and-push.outputs.image_name }}
           IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
         run: |
+          if ! command -v kustomize >/dev/null 2>&1; then
+            curl -fsSL https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh | bash
+            sudo mv kustomize /usr/local/bin/kustomize
+          fi
+
           cd gitops
           KFILE="${KUSTOMIZE_DIR}/kustomization.yaml"
           if [ ! -f "$KFILE" ]; then
-            echo "Kustomization file $KFILE not found yet; skipping."
-            exit 0
+            echo "::error::Kustomization file $KFILE not found."
+            exit 1
           fi
-          sed -i -E "s|(newTag:[[:space:]]*).*|\\1${IMAGE_TAG}|" "$KFILE"
+
           git config user.name "hostbynor-bot[bot]"
           git config user.email "hostbynor-bot[bot]@users.noreply.github.com"
+
+          (
+            cd "${KUSTOMIZE_DIR}"
+            kustomize edit set image "${IMAGE_NAME}=${IMAGE_NAME}:${IMAGE_TAG}"
+          )
+
           if git diff --quiet; then
             echo "No changes to commit."
             exit 0
           fi
+
           git add "$KFILE"
           git commit -m "chore(${APP_NAME}): deploy ${IMAGE_TAG}"
-          git pull --rebase origin main
-          git push origin main
+
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin main; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} failed; retrying..."
+            sleep 2
+          done
+
+          echo "::error::Failed to push GitOps update after 5 attempts."
+          exit 1

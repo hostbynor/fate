@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
     { headers: { 'Cache-Control': 'no-store' } },
   );
   clearSessionCookie(res, req);
-  attachCookie(res, OIDC_ID_TOKEN_COOKIE_NAME, '', 0, isHttpsReq(req));
+  const secure = isHttpsReq(req);
+  attachCookie(res, OIDC_ID_TOKEN_COOKIE_NAME, '', 0, secure, '/api/auth');
+  attachCookie(res, OIDC_ID_TOKEN_COOKIE_NAME, '', 0, secure, '/');
   return res;
 }

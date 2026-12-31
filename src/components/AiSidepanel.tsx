@@ -58,7 +58,8 @@ const SYSTEM_SHORT_LABELS: Record<SystemKey, { vi: string; en: string }> = {
 };
 
 export function AiSidepanel() {
-  const { lang, readingMode, setReadingMode, currentUser, openAuthModal } = useAppContext();
+  const { lang, readingMode, setReadingMode, currentUser, authStatus, authMode, openAuthModal } =
+    useAppContext();
   const {
     isOpen,
     setIsOpen,
@@ -79,6 +80,7 @@ export function AiSidepanel() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
+  const [activeStreamingTurnId, setActiveStreamingTurnId] = useState<string | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [expandedCitations, setExpandedCitations] = useState<Record<string, boolean>>({});
@@ -250,6 +252,7 @@ export function AiSidepanel() {
 
       const userTurnId = `u-${Date.now()}`;
       const assistantTurnId = `a-${Date.now() + 1}`;
+      setActiveStreamingTurnId(assistantTurnId);
       setTurns((prev) => [
         ...prev,
         { id: userTurnId, role: 'user', content: userDisplay },
@@ -270,11 +273,12 @@ export function AiSidepanel() {
           };
         });
 
+      let accumulated = '';
       try {
         const response = await authFetch('/api/reading', {
           method: 'POST',
           body: JSON.stringify({
-            system: primaryContext?.system ?? 'tu_vi',
+            system: primaryContext?.system ?? 'cross_system',
             school: primaryContext?.school ?? 'default',
             lang,
             readingMode,
@@ -308,7 +312,6 @@ export function AiSidepanel() {
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let buffer = '';
-        let accumulated = '';
 
         while (true) {
           const { done, value } = await reader.read();
@@ -356,6 +359,9 @@ export function AiSidepanel() {
                   payload.message ||
                     (lang === 'vi' ? 'Đã có lỗi khi luận giải.' : 'An error occurred.'),
                 );
+                if (!accumulated) {
+                  setTurns((prev) => prev.filter((t) => t.id !== assistantTurnId));
+                }
               } else if (eventName === 'done') {
                 if (typeof payload.sessionId === 'string') {
                   setActiveSessionId(payload.sessionId);
@@ -374,8 +380,12 @@ export function AiSidepanel() {
               ? 'Không thể hoàn tất luận giải.'
               : 'Unable to complete reading.',
         );
+        if (!accumulated) {
+          setTurns((prev) => prev.filter((t) => t.id !== assistantTurnId));
+        }
       } finally {
         setIsStreaming(false);
+        setActiveStreamingTurnId(null);
       }
     },
     [
@@ -562,7 +572,14 @@ export function AiSidepanel() {
       </div>
 
       {/* Main Body */}
-      {!currentUser ? (
+      {authStatus === 'checking' ? (
+        <div className="flex-1 overflow-y-auto p-5 flex flex-col justify-center items-center text-center space-y-3">
+          <Loader2 className="w-5 h-5 animate-spin text-accent" />
+          <p className="text-xs text-muted">
+            {lang === 'vi' ? 'Đang kiểm tra phiên đăng nhập...' : 'Checking session...'}
+          </p>
+        </div>
+      ) : !currentUser ? (
         <div className="flex-1 overflow-y-auto p-5 flex flex-col justify-center items-center text-center space-y-4">
           <div className="w-11 h-11 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center">
             <Sparkles className="w-5 h-5 text-accent" />
@@ -586,16 +603,26 @@ export function AiSidepanel() {
               className="w-full py-2.5 px-4 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>{lang === 'vi' ? 'Đăng nhập' : 'Sign In'}</span>
+              <span>
+                {authMode === 'oidc'
+                  ? lang === 'vi'
+                    ? 'Đăng nhập với HostByNor SSO'
+                    : 'Sign in with HostByNor SSO'
+                  : lang === 'vi'
+                    ? 'Đăng nhập'
+                    : 'Sign In'}
+              </span>
             </button>
-            <button
-              type="button"
-              onClick={() => openAuthModal('register')}
-              className="w-full py-2.5 px-4 text-xs font-medium rounded-md border border-hairline bg-bg hover:border-accent text-ink inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <UserPlus className="w-3.5 h-3.5 text-accent" />
-              <span>{lang === 'vi' ? 'Tạo tài khoản mới' : 'Create Account'}</span>
-            </button>
+            {authMode !== 'oidc' && (
+              <button
+                type="button"
+                onClick={() => openAuthModal('register')}
+                className="w-full py-2.5 px-4 text-xs font-medium rounded-md border border-hairline bg-bg hover:border-accent text-ink inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-accent" />
+                <span>{lang === 'vi' ? 'Tạo tài khoản mới' : 'Create Account'}</span>
+              </button>
+            )}
           </div>
         </div>
       ) : showHistory ? (
@@ -717,12 +744,12 @@ export function AiSidepanel() {
                         <div className="reading-prose text-xs break-words">
                           <Markdown>{turn.content}</Markdown>
                         </div>
-                      ) : (
+                      ) : isStreaming && turn.id === activeStreamingTurnId ? (
                         <span className="inline-flex items-center gap-1.5 text-muted">
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           <span>{lang === 'vi' ? 'Đang luận giải...' : 'Synthesizing...'}</span>
                         </span>
-                      )}
+                      ) : null}
                     </div>
 
                     {turn.citations && turn.citations.length > 0 && (

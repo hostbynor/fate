@@ -35,8 +35,7 @@ export async function POST(req: NextRequest) {
 
     if (claims.sid) {
       await db.delete(sessions).where(eq(sessions.oidcSid, claims.sid));
-    }
-    if (claims.sub) {
+    } else if (claims.sub) {
       const [userRow] = await db
         .select({ id: users.id })
         .from(users)

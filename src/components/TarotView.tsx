@@ -82,6 +82,7 @@ export function TarotView() {
   };
 
   useEffect(() => {
+    setFanDeckPool(shuffleDeckIndices(FULL_TAROT_DECK.length).slice(0, FAN_SIZE));
     return () => clearTimers();
   }, []);
 
@@ -368,16 +369,32 @@ export function TarotView() {
     };
 
     if (currentUser) {
-      const res = await authFetch('/api/journals', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
+      try {
+        const res = await authFetch('/api/journals', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          setSavedNotice(
+            lang === 'vi' ? 'Đã lưu trải bài vào Nhật ký.' : 'Saved spread to your Journal.',
+          );
+          return;
+        }
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
         setSavedNotice(
-          lang === 'vi' ? 'Đã lưu trải bài vào Nhật ký.' : 'Saved spread to your Journal.',
+          errData.error ||
+            (lang === 'vi'
+              ? 'Không thể lưu vào tài khoản lúc này. Vui lòng thử lại.'
+              : 'Unable to save to your account right now. Please try again.'),
         );
-        return;
+      } catch {
+        setSavedNotice(
+          lang === 'vi'
+            ? 'Không thể kết nối máy chủ để lưu Nhật ký.'
+            : 'Unable to reach server to save Journal.',
+        );
       }
+      return;
     }
 
     try {

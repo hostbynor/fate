@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '../../../../../src/db/index.ts';
 import { users } from '../../../../../src/db/schema.ts';
 import {
@@ -22,6 +22,30 @@ import {
   verifyOidcTx,
 } from '../../../../../src/lib/oidc.ts';
 
+function getPublicOrigin(req: NextRequest): string {
+  const configured = (process.env['APP_URL'] || '').trim();
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // Fall through to forwarded headers
+    }
+  }
+  const forwardedHost = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '')
+    .split(',')[0]
+    .trim();
+  if (forwardedHost) {
+    const forwardedProto = (req.headers.get('x-forwarded-proto') || '').split(',')[0].trim();
+    const proto = forwardedProto || (req.nextUrl.protocol.replace(':', '') || 'https');
+    try {
+      return new URL(`${proto}://${forwardedHost}`).origin;
+    } catch {
+      // Fall through to req.url
+    }
+  }
+  return new URL(req.url).origin;
+}
+
 function clearTxCookie(res: NextResponse | Response, secure: boolean) {
   const parts = [`${OIDC_TX_COOKIE_NAME}=`, 'Path=/', 'HttpOnly', 'Max-Age=0', 'SameSite=Lax'];
   if (secure) parts.push('Secure');
@@ -34,6 +58,7 @@ export async function GET(req: NextRequest) {
   }
 
   const secure = isHttpsReq(req);
+  const origin = getPublicOrigin(req);
   const rawTx = req.cookies.get(OIDC_TX_COOKIE_NAME)?.value;
   const tx = verifyOidcTx(rawTx);
   const isPopup = Boolean(tx?.popup);
@@ -42,7 +67,7 @@ export async function GET(req: NextRequest) {
   if (errorParam) {
     const resp = isPopup
       ? buildSafePopupResponse({ type: 'hostbynor-sso-error', error: errorParam })
-      : NextResponse.redirect(new URL('/?sso_error=cancelled', req.url), 302);
+      : NextResponse.redirect(new URL('/?sso_error=cancelled', origin), 302);
     clearTxCookie(resp, secure);
     return resp;
   }
@@ -52,7 +77,7 @@ export async function GET(req: NextRequest) {
   if (!tx || !code || !state || tx.state !== state) {
     const resp = isPopup
       ? buildSafePopupResponse({ type: 'hostbynor-sso-error', error: 'invalid_state' })
-      : NextResponse.redirect(new URL('/?sso_error=invalid_state', req.url), 302);
+      : NextResponse.redirect(new URL('/?sso_error=invalid_state', origin), 302);
     clearTxCookie(resp, secure);
     return resp;
   }
@@ -76,7 +101,7 @@ export async function GET(req: NextRequest) {
       const emailCollision = await db
         .select({ id: users.id })
         .from(users)
-        .where(eq(users.email, normalizedEmail))
+        .where(sql`lower(${users.email}) = ${normalizedEmail}`)
         .limit(1);
       if (emailCollision.length > 0) {
         const suffix = crypto.randomBytes(4).toString('hex');
@@ -122,12 +147,12 @@ export async function GET(req: NextRequest) {
     const returnTo = sanitizeReturnTo(tx.returnTo);
     const resp = isPopup
       ? buildSafePopupResponse({ type: 'hostbynor-sso-success', returnTo })
-      : NextResponse.redirect(new URL(returnTo, process.env['APP_URL'] || req.url), 302);
+      : NextResponse.redirect(new URL(returnTo, origin), 302);
 
     clearTxCookie(resp, secure);
     if (resp instanceof NextResponse) {
       attachSessionCookie(resp, rawSessionToken, req, OIDC_SESSION_TTL_SECONDS);
-      attachCookie(resp, OIDC_ID_TOKEN_COOKIE_NAME, claims.idToken, OIDC_SESSION_TTL_SECONDS, secure);
+      attachCookie(resp, OIDC_ID_TOKEN_COOKIE_NAME, claims.idToken, OIDC_SESSION_TTL_SECONDS, secure, '/api/auth');
     } else {
       const sessionCookie = [
         `minhkinh_session=${encodeURIComponent(rawSessionToken)}`,
@@ -139,7 +164,7 @@ export async function GET(req: NextRequest) {
       ].join('; ');
       const idTokenCookie = [
         `${OIDC_ID_TOKEN_COOKIE_NAME}=${encodeURIComponent(claims.idToken)}`,
-        'Path=/',
+        'Path=/api/auth',
         'HttpOnly',
         `Max-Age=${OIDC_SESSION_TTL_SECONDS}`,
         'SameSite=Lax',
@@ -154,7 +179,7 @@ export async function GET(req: NextRequest) {
     console.error('OIDC callback failed:', err);
     const resp = isPopup
       ? buildSafePopupResponse({ type: 'hostbynor-sso-error', error: 'callback_failed' })
-      : NextResponse.redirect(new URL('/?sso_error=callback_failed', req.url), 302);
+      : NextResponse.redirect(new URL('/?sso_error=callback_failed', origin), 302);
     clearTxCookie(resp, secure);
     return resp;
   }

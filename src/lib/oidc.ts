@@ -38,6 +38,31 @@ export interface BackchannelLogoutClaims {
 }
 
 const BACKCHANNEL_LOGOUT_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
+const LOGOUT_JTI_TTL_MS = 10 * 60 * 1000;
+const LOGOUT_JTI_MAX_ENTRIES = 2000;
+const seenLogoutJtis = new Map<string, number>();
+
+function recordLogoutJti(jti: string, expSeconds?: number): boolean {
+  const now = Date.now();
+  for (const [key, expiresAt] of seenLogoutJtis) {
+    if (expiresAt <= now) {
+      seenLogoutJtis.delete(key);
+    }
+  }
+  if (seenLogoutJtis.has(jti)) {
+    return false;
+  }
+  if (seenLogoutJtis.size >= LOGOUT_JTI_MAX_ENTRIES) {
+    const oldestKey = seenLogoutJtis.keys().next().value;
+    if (oldestKey !== undefined) seenLogoutJtis.delete(oldestKey);
+  }
+  const expiresAt =
+    typeof expSeconds === 'number' && expSeconds * 1000 > now
+      ? Math.min(expSeconds * 1000, now + LOGOUT_JTI_TTL_MS)
+      : now + LOGOUT_JTI_TTL_MS;
+  seenLogoutJtis.set(jti, expiresAt);
+  return true;
+}
 
 let cachedDiscovery: { issuer: string; doc: OidcDiscoveryDoc; fetchedAt: number } | null = null;
 let cachedJwks: { uri: string; jwks: ReturnType<typeof createRemoteJWKSet> } | null = null;
@@ -249,39 +274,76 @@ export async function verifyBackchannelLogoutToken(
     throw new Error('Invalid logout_token: missing both sid and sub.');
   }
 
+  const jti = typeof payload.jti === 'string' ? payload.jti.trim() : '';
+  if (jti && !recordLogoutJti(jti, payload.exp)) {
+    throw new Error('Invalid logout_token: replayed jti.');
+  }
+
   return { sid, sub };
 }
 
-export function isClusterInternalBackchannelRequest(req: NextRequest): boolean {
-  const externalProxyHeaders = [
-    'cf-connecting-ip',
-    'x-forwarded-for',
-    'x-forwarded-host',
-    'x-real-ip',
-    'forwarded',
-  ];
-  for (const h of externalProxyHeaders) {
-    if (req.headers.get(h)) return false;
+function isLoopbackOrRfc1918Ip(rawIp: string): boolean {
+  const ip = rawIp.trim().toLowerCase().replace(/^::ffff:/, '');
+  if (!ip) return false;
+  if (ip === '::1' || ip === '127.0.0.1') return true;
+  const parts = ip.split('.').map(Number);
+  if (parts.length !== 4 || !parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
+    return false;
   }
+  const [a, b] = parts;
+  return a === 127 || a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
 
-  const hostHeader = (req.headers.get('host') || '').trim().toLowerCase().split(':')[0];
-  if (!hostHeader) return false;
+function isInternalHost(rawHost: string): boolean {
+  const host = rawHost.trim().toLowerCase().replace(/^\[([^\]]+)\](?::\d+)?$/, '$1').split(':')[0];
+  if (!host) return false;
   if (
-    hostHeader === 'localhost' ||
-    hostHeader === '127.0.0.1' ||
-    hostHeader.endsWith('.svc.cluster.local') ||
-    hostHeader === 'fate'
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host === 'fate' ||
+    host.endsWith('.svc.cluster.local')
   ) {
     return true;
   }
-  const parts = hostHeader.split('.').map(Number);
-  if (parts.length === 4 && parts.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
-    const [a, b] = parts;
-    if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) {
-      return true;
+  return isLoopbackOrRfc1918Ip(host);
+}
+
+export function isClusterInternalBackchannelRequest(req: NextRequest): boolean {
+  if (req.headers.get('cf-connecting-ip') || req.headers.get('forwarded')) {
+    return false;
+  }
+
+  const hostHeader = req.headers.get('host') || '';
+  if (!isInternalHost(hostHeader)) {
+    return false;
+  }
+
+  const forwardedHost = req.headers.get('x-forwarded-host');
+  if (forwardedHost) {
+    const hosts = forwardedHost.split(',').map((h) => h.trim()).filter(Boolean);
+    if (hosts.length === 0 || !hosts.every((h) => isInternalHost(h))) {
+      return false;
     }
   }
-  return false;
+
+  const forwardedFor = req.headers.get('x-forwarded-for');
+  if (forwardedFor) {
+    const ips = forwardedFor.split(',').map((ip) => ip.trim()).filter(Boolean);
+    if (ips.length === 0 || !ips.every((ip) => isLoopbackOrRfc1918Ip(ip))) {
+      return false;
+    }
+  }
+
+  const realIp = req.headers.get('x-real-ip');
+  if (realIp) {
+    const ips = realIp.split(',').map((ip) => ip.trim()).filter(Boolean);
+    if (ips.length === 0 || !ips.every((ip) => isLoopbackOrRfc1918Ip(ip))) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 export async function buildOidcLogoutUrl(idTokenHint?: string): Promise<string | null> {
@@ -309,10 +371,11 @@ export function attachCookie(
   value: string,
   maxAgeSeconds: number,
   secure: boolean,
+  path = '/',
 ): void {
   const parts = [
     `${name}=${encodeURIComponent(value)}`,
-    'Path=/',
+    `Path=${path}`,
     'HttpOnly',
     `Max-Age=${maxAgeSeconds}`,
     'SameSite=Lax',
@@ -337,14 +400,19 @@ export function buildSafePopupResponse(payload: Record<string, unknown>): Respon
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 
-  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>HostByNor SSO</title></head><body><script>(function(){var msg=${safeJson};try{if(typeof BroadcastChannel!=='undefined'){var bc=new BroadcastChannel('hostbynor-sso');bc.postMessage(msg);bc.close();}}catch(e){}try{if(window.opener&&!window.opener.closed){window.opener.postMessage(msg,window.location.origin);}}catch(e){}try{window.close();}catch(e){}})();</script></body></html>`;
+  const isSuccess = payload.type === 'hostbynor-sso-success';
+  const statusText = isSuccess
+    ? 'Đăng nhập HostByNor SSO thành công. Đang đóng cửa sổ...'
+    : 'Đăng nhập HostByNor SSO không thành công. Bạn có thể đóng cửa sổ này.';
+
+  const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>HostByNor SSO</title></head><body style="font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#161210;color:#F2E9DC;padding:24px;text-align:center;"><p>${statusText}</p><script>(function(){var msg=${safeJson};try{if(typeof BroadcastChannel!=='undefined'){var bc=new BroadcastChannel('hostbynor-sso');bc.postMessage(msg);bc.close();}}catch(e){}try{if(window.opener&&!window.opener.closed){window.opener.postMessage(msg,window.location.origin);}}catch(e){}try{window.close();}catch(e){}if(msg&&msg.type==='hostbynor-sso-success'){setTimeout(function(){try{window.location.replace(msg.returnTo||'/');}catch(e){}},350);}})();</script></body></html>`;
 
   return new Response(html, {
     status: 200,
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'",
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'",
     },
   });
 }

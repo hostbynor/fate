@@ -51,6 +51,8 @@ export function SiteShell({
     setDrawerOpen,
     currentUser,
     userRole,
+    authStatus,
+    authMode,
     openAuthModal,
     handleSignOut,
     authError,
@@ -374,46 +376,64 @@ export function SiteShell({
             </div>
 
             <section className="space-y-3 pb-5 border-b border-hairline">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-ink">
-                    {currentUser
-                      ? currentUser.displayName || currentUser.email
-                      : lang === 'vi'
-                        ? 'Chế độ Khách (Guest)'
-                        : 'Guest Mode'}
-                  </p>
-                  <p className="text-xs text-muted mt-0.5">
-                    {currentUser
-                      ? `${userRole === 'admin' ? 'Admin' : 'User'} · ${currentUser.email}`
-                      : lang === 'vi'
-                        ? 'Trải nghiệm trọn vẹn cả 5 bộ môn không cần đăng nhập; đăng nhập để lưu hồ sơ và nhật ký cá nhân.'
-                        : 'Full access to all 5 disciplines without signing in; sign in to save your profiles and journals.'}
-                  </p>
+              {authStatus === 'checking' ? (
+                <div className="flex items-center justify-between animate-pulse">
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-32 rounded bg-surface-elevated" />
+                    <div className="h-3 w-48 rounded bg-surface-elevated" />
+                  </div>
+                  <div className="h-7 w-24 rounded bg-surface-elevated" />
                 </div>
-                {currentUser ? (
-                  <button
-                    type="button"
-                    onClick={handleSignOut}
-                    className="px-3 py-1.5 text-xs font-medium rounded-md border border-hairline hover:bg-surface inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>{lang === 'vi' ? 'Đăng xuất' : 'Sign out'}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDrawerOpen(false);
-                      openAuthModal();
-                    }}
-                    className="px-3 py-1.5 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>{lang === 'vi' ? 'Đăng nhập / Đăng ký' : 'Sign In / Register'}</span>
-                  </button>
-                )}
-              </div>
+              ) : (
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-ink">
+                      {currentUser
+                        ? currentUser.displayName || currentUser.email
+                        : lang === 'vi'
+                          ? 'Chế độ Khách (Guest)'
+                          : 'Guest Mode'}
+                    </p>
+                    <p className="text-xs text-muted mt-0.5">
+                      {currentUser
+                        ? `${userRole === 'admin' ? 'Admin' : 'User'} · ${currentUser.email}`
+                        : lang === 'vi'
+                          ? 'Trải nghiệm trọn vẹn cả 5 bộ môn không cần đăng nhập; đăng nhập để lưu hồ sơ và nhật ký cá nhân.'
+                          : 'Full access to all 5 disciplines without signing in; sign in to save your profiles and journals.'}
+                    </p>
+                  </div>
+                  {currentUser ? (
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="px-3 py-1.5 text-xs font-medium rounded-md border border-hairline hover:bg-surface inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>{lang === 'vi' ? 'Đăng xuất' : 'Sign out'}</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDrawerOpen(false);
+                        openAuthModal();
+                      }}
+                      className="px-3 py-1.5 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>
+                        {authMode === 'oidc'
+                          ? lang === 'vi'
+                            ? 'Đăng nhập SSO'
+                            : 'Sign In with SSO'
+                          : lang === 'vi'
+                            ? 'Đăng nhập / Đăng ký'
+                            : 'Sign In / Register'}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
               {authError && <p className="text-xs text-accent">{authError}</p>}
             </section>
 

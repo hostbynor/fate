@@ -104,7 +104,7 @@ export async function retrieveHybridKnowledge(params: {
 
   const allowedSchools = (() => {
     if (params.system === 'tu_vi' && params.school) {
-      if (params.school === 'bac_phai') return ['bac_phai'];
+      if (params.school === 'bac_phai') return ['bac_phai', 'nam_phai'];
       if (params.school === 'thien_luong') return ['thien_luong', 'nam_phai'];
       if (params.school === 'trung_chau') return ['trung_chau', 'nam_phai'];
       return ['nam_phai'];
@@ -157,6 +157,7 @@ export async function retrieveHybridKnowledge(params: {
           ORDER BY ts_rank_cd(fts_doc, to_tsquery('simple', ${safeFts})) DESC
         ) AS f_rank
         FROM filtered
+        WHERE fts_doc @@ to_tsquery('simple', ${safeFts})
         LIMIT 30
       )
       SELECT

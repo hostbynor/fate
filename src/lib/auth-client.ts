@@ -99,11 +99,16 @@ export async function registerWithEmail(payload: {
 
 export async function logoutSession(): Promise<{ logoutUrl?: string }> {
   const res = await authFetch('/api/auth/logout', { method: 'POST' });
-  const data = (await res.json().catch(() => ({}))) as { logoutUrl?: string };
+  const data = (await res.json().catch(() => ({}))) as { logoutUrl?: string; error?: string };
+  if (!res.ok) {
+    throw new Error(data.error || 'Unable to sign out.');
+  }
   return { logoutUrl: data.logoutUrl };
 }
 
-export function startOidcPopupLogin(returnTo = window.location.pathname): Promise<boolean> {
+export function startOidcPopupLogin(
+  returnTo = window.location.pathname,
+): Promise<{ ok: boolean; error?: string }> {
   return new Promise((resolve) => {
     const loginUrl = `/api/auth/oidc/login?popup=1&returnTo=${encodeURIComponent(returnTo || '/')}`;
     const w = 460;
@@ -118,13 +123,14 @@ export function startOidcPopupLogin(returnTo = window.location.pathname): Promis
 
     if (!popup) {
       window.location.assign(`/api/auth/oidc/login?returnTo=${encodeURIComponent(returnTo || '/')}`);
-      resolve(false);
+      resolve({ ok: false });
       return;
     }
 
     let settled = false;
     let bc: BroadcastChannel | null = null;
     let pollId: number | null = null;
+    let closeCheckTimer: number | null = null;
 
     const cleanup = () => {
       window.removeEventListener('message', onMessage);
@@ -138,22 +144,27 @@ export function startOidcPopupLogin(returnTo = window.location.pathname): Promis
         window.clearInterval(pollId);
         pollId = null;
       }
+      if (closeCheckTimer !== null) {
+        window.clearTimeout(closeCheckTimer);
+        closeCheckTimer = null;
+      }
     };
 
-    const finish = (ok: boolean) => {
+    const finish = (result: { ok: boolean; error?: string }) => {
       if (settled) return;
       settled = true;
       cleanup();
-      resolve(ok);
+      resolve(result);
     };
 
     const handlePayload = (data: unknown) => {
       if (!data || typeof data !== 'object') return;
       const type = (data as { type?: string }).type;
       if (type === 'hostbynor-sso-success') {
-        finish(true);
+        finish({ ok: true });
       } else if (type === 'hostbynor-sso-error') {
-        finish(false);
+        const err = (data as { error?: unknown }).error;
+        finish({ ok: false, error: typeof err === 'string' && err ? err : 'sso_failed' });
       }
     };
 
@@ -173,7 +184,19 @@ export function startOidcPopupLogin(returnTo = window.location.pathname): Promis
 
     pollId = window.setInterval(() => {
       if (popup.closed) {
-        finish(false);
+        if (pollId !== null) {
+          window.clearInterval(pollId);
+          pollId = null;
+        }
+        closeCheckTimer = window.setTimeout(() => {
+          void fetchCurrentSession()
+            .then((user) => {
+              finish(user ? { ok: true } : { ok: false });
+            })
+            .catch(() => {
+              finish({ ok: false });
+            });
+        }, 250);
       }
     }, 400);
   });
