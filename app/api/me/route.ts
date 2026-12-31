@@ -10,6 +10,11 @@ import {
   requireAuthenticatedUser,
   verifySameOriginMutation,
 } from '../../../src/lib/auth-server.ts';
+import {
+  OIDC_ID_TOKEN_COOKIE_NAME,
+  attachCookie,
+  isHttpsReq,
+} from '../../../src/lib/oidc.ts';
 
 const UpdateMeSchema = z
   .object({
@@ -43,6 +48,9 @@ export async function GET(req: NextRequest) {
     if (req.cookies.get(SESSION_COOKIE_NAME)?.value) {
       clearSessionCookie(res, req);
     }
+    const secure = isHttpsReq(req);
+    attachCookie(res, OIDC_ID_TOKEN_COOKIE_NAME, '', 0, secure, '/api/auth');
+    attachCookie(res, OIDC_ID_TOKEN_COOKIE_NAME, '', 0, secure, '/');
     return res;
   }
 

@@ -29,7 +29,7 @@ const SYSTEM_LABELS: Record<JournalEntry['system'], { vi: string; en: string }> 
 };
 
 export function JournalView() {
-  const { lang, currentUser, openAuthModal } = useAppContext();
+  const { lang, currentUser, authStatus, authMode, openAuthModal } = useAppContext();
 
   const [entries, setEntries] = useState<JournalEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,18 +113,34 @@ export function JournalView() {
     };
 
     if (currentUser) {
-      const res = await authFetch('/api/journals', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      });
-      if (res.ok) {
-        setTitle('');
-        setQuestion('');
-        setReflection('');
-        setStatusMsg(lang === 'vi' ? 'Đã lưu ghi chép vào tài khoản của bạn.' : 'Saved journal note to your account.');
-        await loadEntries();
-        return;
+      try {
+        const res = await authFetch('/api/journals', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          setTitle('');
+          setQuestion('');
+          setReflection('');
+          setStatusMsg(lang === 'vi' ? 'Đã lưu ghi chép vào tài khoản của bạn.' : 'Saved journal note to your account.');
+          await loadEntries();
+          return;
+        }
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setStatusMsg(
+          errData.error ||
+            (lang === 'vi'
+              ? 'Không thể lưu ghi chép vào tài khoản lúc này.'
+              : 'Unable to save journal entry to your account right now.'),
+        );
+      } catch {
+        setStatusMsg(
+          lang === 'vi'
+            ? 'Không thể kết nối máy chủ để lưu ghi chép.'
+            : 'Unable to reach server to save journal entry.',
+        );
       }
+      return;
     }
 
     const nextItem: JournalEntry = {
@@ -151,11 +167,27 @@ export function JournalView() {
 
   const handleDelete = async (id: number) => {
     if (currentUser) {
-      const res = await authFetch(`/api/journals?id=${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        await loadEntries();
-        return;
+      try {
+        const res = await authFetch(`/api/journals?id=${id}`, { method: 'DELETE' });
+        if (res.ok) {
+          await loadEntries();
+          return;
+        }
+        const errData = (await res.json().catch(() => ({}))) as { error?: string };
+        setStatusMsg(
+          errData.error ||
+            (lang === 'vi'
+              ? 'Không thể xóa mục nhật ký lúc này.'
+              : 'Unable to delete journal entry right now.'),
+        );
+      } catch {
+        setStatusMsg(
+          lang === 'vi'
+            ? 'Không thể kết nối máy chủ để xóa mục nhật ký.'
+            : 'Unable to reach server to delete journal entry.',
+        );
       }
+      return;
     }
 
     const updated = entries.filter((item) => item.id !== id);
@@ -178,23 +210,33 @@ export function JournalView() {
             {lang === 'vi' ? 'Lưu Trữ Trải Bài & Ghi Chép Cá Nhân' : 'Personal Spread Archive & Reflections'}
           </h1>
           <p className="text-sm text-muted mt-2 max-w-2xl">
-            {currentUser
+            {authStatus === 'checking'
               ? lang === 'vi'
-                ? 'Đang đồng bộ trực tiếp với tài khoản cá nhân của bạn.'
-                : 'Synced directly with your private account.'
-              : lang === 'vi'
-                ? 'Chế độ Khách lưu tạm trên thiết bị hiện tại. Đăng nhập tài khoản để lưu trữ lâu dài.'
-                : 'Guest mode stores notes on this device. Sign in to sync across devices.'}
+                ? 'Đang kiểm tra trạng thái đồng bộ tài khoản...'
+                : 'Checking account sync status...'
+              : currentUser
+                ? lang === 'vi'
+                  ? 'Đang đồng bộ trực tiếp với tài khoản cá nhân của bạn.'
+                  : 'Synced directly with your private account.'
+                : lang === 'vi'
+                  ? 'Chế độ Khách lưu tạm trên thiết bị hiện tại. Đăng nhập tài khoản để lưu trữ lâu dài.'
+                  : 'Guest mode stores notes on this device. Sign in to sync across devices.'}
           </p>
         </div>
 
-        {!currentUser && (
+        {authStatus === 'unauthenticated' && !currentUser && (
           <button
             type="button"
             onClick={() => openAuthModal()}
             className="px-4 py-2 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 cursor-pointer shrink-0"
           >
-            {lang === 'vi' ? 'Đăng nhập để đồng bộ' : 'Sign in to Sync'}
+            {authMode === 'oidc'
+              ? lang === 'vi'
+                ? 'Đăng nhập với HostByNor SSO'
+                : 'Sign in with HostByNor SSO'
+              : lang === 'vi'
+                ? 'Đăng nhập để đồng bộ'
+                : 'Sign in to Sync'}
           </button>
         )}
       </header>

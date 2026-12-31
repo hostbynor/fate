@@ -181,10 +181,10 @@ export function AdminKnowledgeView() {
             {lang === 'vi' ? 'Cấu hình Model Google AI Studio (.env)' : 'Dynamic Gemini Models (.env)'}
           </p>
           <p className="font-data text-sm font-semibold text-accent mt-1">
-            FAST: {data?.models.fast ?? 'gemini-3.5-flash-lite'}
+            FAST: {data?.models.fast ?? 'gemini-3.1-flash-lite'}
           </p>
           <p className="font-data text-sm font-semibold text-ink">
-            MAIN: {data?.models.main ?? 'gemini-helium'}
+            MAIN: {data?.models.main ?? 'gemini-3.5-flash-lite'}
           </p>
         </div>
       </section>

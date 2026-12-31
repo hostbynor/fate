@@ -50,10 +50,10 @@ export const metadata: Metadata = {
     'Không gian chiêm nghiệm cổ học Đông – Tây: Tử Vi Đẩu Số, Bát Tự Tứ Trụ, Bản Đồ Sao Tây Phương, 12 Cung Hoàng Đạo và Tarot 78 lá.',
   icons: {
     icon: [
-      { url: '/favicon.svg?v=1', type: 'image/svg+xml' },
-      { url: '/favicon-32x32.png?v=1', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon.svg?v=2', type: 'image/svg+xml' },
+      { url: '/favicon-32x32.png?v=2', sizes: '32x32', type: 'image/png' },
     ],
-    apple: [{ url: '/apple-touch-icon.png?v=1', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   openGraph: {
     title: 'Minh Kính — Huyền Học Đông Tây',

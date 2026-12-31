@@ -105,6 +105,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             setActiveProfileState((prev) => ({ ...prev, ...parsed }));
           }
         }
+
+        const params = new URLSearchParams(window.location.search);
+        const ssoError = params.get('sso_error');
+        if (ssoError) {
+          setAuthError(`HostByNor SSO: ${ssoError}`);
+          params.delete('sso_error');
+          const nextSearch = params.toString();
+          const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+          window.history.replaceState({}, '', nextUrl);
+        }
       } catch {
         // Ignore storage restrictions
       }
@@ -354,8 +364,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (mode: 'login' | 'register' = 'login') => {
       setAuthError(null);
       if (authMode === 'oidc') {
-        void startOidcPopupLogin(window.location.pathname).then(async (ok) => {
-          if (!ok) return;
+        void startOidcPopupLogin(window.location.pathname).then(async (result) => {
+          if (!result.ok) {
+            if (result.error) {
+              setAuthError(`HostByNor SSO: ${result.error}`);
+            }
+            return;
+          }
           const user = await fetchCurrentSession();
           if (user) {
             setCurrentUser(user);
