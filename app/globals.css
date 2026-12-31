@@ -1,0 +1,385 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="eastern-ink"], [data-theme="eastern-ink"] *, [data-theme="celestial-indigo"], [data-theme="celestial-indigo"] *, [data-theme="velvet-mystique"], [data-theme="velvet-mystique"] *));
+
+/* =========================================================================
+   Minh Kính Dynamic Feature-Driven Theme Tokens (Zero-FOUC SSR + Tailwind v4)
+   ========================================================================= */
+
+:root,
+[data-theme="eastern-paper"] {
+  --bg: #F8F8F6;
+  --surface: #FFFFFF;
+  --surface-elevated: #F2F1EE;
+  --ink: #18181B;
+  --muted: #64625D;
+  --accent: #8C4A2F;
+  --accent-ink: #FFFFFF;
+  --accent-secondary: #7C6340;
+  --hairline: rgba(24, 24, 27, 0.09);
+  --font-heading-active: var(--font-noto-serif), Georgia, serif;
+  --el-wood: #2D6A56;
+  --el-fire: #9B3E3E;
+  --el-earth: #8A6530;
+  --el-metal: #4B5563;
+  --el-water: #2B547E;
+}
+
+[data-theme="eastern-ink"] {
+  --bg: #14110F;
+  --surface: #1E1916;
+  --surface-elevated: #28211C;
+  --ink: #F2EBE1;
+  --muted: #B6A999;
+  --accent: #E86A6B;
+  --accent-ink: #180E0E;
+  --accent-secondary: #E2B866;
+  --hairline: rgba(242, 235, 225, 0.14);
+  --font-heading-active: var(--font-noto-serif), Georgia, serif;
+  --el-wood: #6EE7B7;
+  --el-fire: #F87171;
+  --el-earth: #FBBF24;
+  --el-metal: #CBD5E1;
+  --el-water: #60A5FA;
+}
+
+[data-theme="celestial-light"] {
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-elevated: #EFF2F7;
+  --ink: #141824;
+  --muted: #5E667A;
+  --accent: #3B5284;
+  --accent-ink: #FFFFFF;
+  --accent-secondary: #8A6B32;
+  --hairline: rgba(20, 24, 36, 0.09);
+  --font-heading-active: var(--font-playfair), Georgia, serif;
+  --el-wood: #2D6A56;
+  --el-fire: #9B3E3E;
+  --el-earth: #8A6530;
+  --el-metal: #4B5563;
+  --el-water: #2B547E;
+}
+
+[data-theme="celestial-indigo"] {
+  --bg: #0B1021;
+  --surface: #141B34;
+  --surface-elevated: #1D2748;
+  --ink: #EEF2FF;
+  --muted: #9AA6C8;
+  --accent: #E5B95C;
+  --accent-ink: #0B1021;
+  --accent-secondary: #7DA8FF;
+  --hairline: rgba(229, 185, 92, 0.22);
+  --font-heading-active: var(--font-playfair), Georgia, serif;
+  --el-wood: #6EE7B7;
+  --el-fire: #FB923C;
+  --el-earth: #E5B95C;
+  --el-metal: #CBD5E1;
+  --el-water: #7DA8FF;
+}
+
+[data-theme="velvet-light"] {
+  --bg: #F9F8FA;
+  --surface: #FFFFFF;
+  --surface-elevated: #F2EFF5;
+  --ink: #1E1926;
+  --muted: #635B70;
+  --accent: #5C467A;
+  --accent-ink: #FFFFFF;
+  --accent-secondary: #8F6D34;
+  --hairline: rgba(30, 25, 38, 0.09);
+  --font-heading-active: var(--font-cormorant), Georgia, serif;
+  --el-wood: #2D6A56;
+  --el-fire: #9B3E3E;
+  --el-earth: #8A6530;
+  --el-metal: #4B5563;
+  --el-water: #2B547E;
+}
+
+[data-theme="velvet-mystique"] {
+  --bg: #120B18;
+  --surface: #1E1328;
+  --surface-elevated: #2A1B38;
+  --ink: #F5EFE6;
+  --muted: #B8A6C9;
+  --accent: #D4AF6A;
+  --accent-ink: #120B18;
+  --accent-secondary: #C084FC;
+  --hairline: rgba(212, 175, 106, 0.22);
+  --font-heading-active: var(--font-cormorant), Georgia, serif;
+  --el-wood: #86EFAC;
+  --el-fire: #FB923C;
+  --el-earth: #D4AF6A;
+  --el-metal: #E2E8F0;
+  --el-water: #93C5FD;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-hairline: var(--hairline);
+  --color-el-wood: var(--el-wood);
+  --color-el-fire: var(--el-fire);
+  --color-el-earth: var(--el-earth);
+  --color-el-metal: var(--el-metal);
+  --color-el-water: var(--el-water);
+  --font-sans: var(--font-be-vietnam), var(--font-inter), system-ui, sans-serif;
+  --font-heading: var(--font-heading-active);
+  --font-data: var(--font-inter), var(--font-be-vietnam), ui-sans-serif, sans-serif;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-be-vietnam), var(--font-inter), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="velvet-mystique"] h1,
+[data-theme="velvet-mystique"] h2,
+[data-theme="velvet-mystique"] h3 {
+  line-height: 1.32;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+.tarot-card-scene {
+  perspective: 1100px;
+}
+
+.tarot-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarot-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.tarot-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tarot-card-front {
+  transform: rotateY(180deg);
+}
+
+.reading-prose {
+  color: var(--ink);
+  line-height: 1.78;
+  font-size: 0.96rem;
+}
+
+.reading-prose h1,
+.reading-prose h2,
+.reading-prose h3 {
+  font-family: var(--font-heading-active);
+  color: var(--ink);
+  font-weight: 600;
+  margin-top: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.reading-prose p {
+  margin-bottom: 0.85rem;
+}
+
+.reading-prose ul,
+.reading-prose ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.reading-prose ul {
+  list-style-type: disc;
+}
+
+.reading-prose ol {
+  list-style-type: decimal;
+}
+
+.reading-prose li {
+  margin-bottom: 0.35rem;
+}
+
+.reading-prose strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* =========================================================================
+   Theme-Matched Slim Scrollbars & Utilities
+   ========================================================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--hairline);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent);
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* =========================================================================
+   GPU-Accelerated Tarot Shuffle & Deal Animations
+   ========================================================================= */
+
+@keyframes tarot-riffle-left {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: translate3d(-44px, -6px, 0) rotate(-7deg);
+  }
+  58% {
+    transform: translate3d(-12px, -2px, 0) rotate(-2deg);
+  }
+  80% {
+    transform: translate3d(-32px, -4px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes tarot-riffle-right {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  28% {
+    transform: translate3d(44px, 6px, 0) rotate(7deg);
+  }
+  58% {
+    transform: translate3d(12px, 2px, 0) rotate(2deg);
+  }
+  80% {
+    transform: translate3d(32px, 4px, 0) rotate(5deg);
+  }
+}
+
+@keyframes tarot-gather-sheen {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes tarot-fan-pulse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(0, -8px, 0) scale(0.94);
+    opacity: 0.85;
+  }
+}
+
+@keyframes tarot-deal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-tarot-riffle-left {
+  animation: tarot-riffle-left 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tarot-riffle-right {
+  animation: tarot-riffle-right 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tarot-gather-sheen {
+  animation: tarot-gather-sheen 0.9s ease-out both;
+}
+
+.animate-tarot-fan-pulse {
+  animation: tarot-fan-pulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) 2;
+}
+
+.animate-tarot-deal-in {
+  animation: tarot-deal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tarot-riffle-left,
+  .animate-tarot-riffle-right,
+  .animate-tarot-gather-sheen,
+  .animate-tarot-fan-pulse,
+  .animate-tarot-deal-in {
+    animation: none !important;
+  }
+  .tarot-card-inner {
+    transition: none !important;
+  }
+}

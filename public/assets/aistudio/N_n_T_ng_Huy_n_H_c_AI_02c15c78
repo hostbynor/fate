@@ -1,0 +1,1162 @@
+﻿Kế Hoạch Nghiên Cứu Chuyên Sâu và Kiến Trúc Toàn Diện Nền Tảng Huyền Học Đông – Tây Tích Hợp AI Agent
+Để xây dựng một siêu nền tảng huyền học hợp nhất 5 bộ môn (Lá số Tử Vi, Bát Tự Tứ Trụ, Bản đồ sao Tây phương, Tarot và Cung Hoàng Đạo) có giao diện tự động đổi chủ đề (theme) theo tính năng và vận hành bằng AI Agent phân quyền chặt chẽ, dự án cần được kiến trúc theo mô hình lai Thần kinh – Ký hiệu (Neuro-Symbolic Architecture). Trong mô hình này, toàn bộ phép tính thiên văn, lịch pháp, an sao và rút bài được tách biệt và khóa cứng trong các động cơ tính toán xác định (Deterministic Engines) xuất dữ liệu JSON có cấu trúc; mô hình ngôn ngữ lớn (LLM) chỉ đảm nhiệm vai trò truy xuất cổ thư (Hybrid RAG), tổng hợp liên kết và diễn giải ngôn ngữ tự nhiên
+1
+. Nếu để LLM trực tiếp tính ngày Âm lịch hay vị trí hành tinh, tỷ lệ ảo giác (hallucination) sẽ làm mất hoàn toàn độ tin cậy của sản phẩm.
+Kế hoạch nghiên cứu và bản thiết kế kỹ thuật dưới đây được cập nhật tính đến tháng 12/2026, bao phủ trọn vẹn 5 trụ cột triển khai: (1) giải phẫu chuyên sâu tri thức, thuật toán 5 bộ môn và kiểm toán bản quyền thư viện mã nguồn mở; (2) phân tích đối thủ, tính năng sản phẩm và kiến trúc Dynamic Feature-Driven Theming không nhấp nháy (zero-FOUC) trên Next.js App Router + Tailwind CSS v4 kèm bảng màu đạt chuẩn tương phản WCAG AA/AAA; (3) thiết kế tầng AI gồm định tuyến đa mô hình (Hybrid Model Routing), Hybrid RAG trên PostgreSQL hợp nhất và cơ chế phân quyền Agent 4 lớp theo OWASP 2026 & MCP OAuth 2.1; (4) kiểm toán bộ dữ liệu mở và 3 quy trình huấn luyện tối ưu chi phí trên Google Colab; và (5) khung tuân thủ pháp lý Việt Nam mới nhất năm 2026–2027 cùng lộ trình thực thi 24 tuần.
+Bốn điểm rủi ro cốt lõi cần khóa chặt ngay từ tuần đầu nghiên cứu bao gồm: bẫy bản quyền lan truyền AGPL-3.0 của nhiều thư viện chiêm tinh Tây phương phổ biến (Swiss Ephemeris, pyswisseph, Kerykeion) cũng như giấy phép phi thương mại của trọng số FLUX.1-dev và ghi chú bài giảng Nghê Hải Hạ
+6
+; bước ngoặt pháp lý Việt Nam năm 2026 từ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP, Nghị định xử phạt 330/2026/NĐ-CP và Luật Trí tuệ nhân tạo 134/2025/QH15 (bắt buộc gắn nhãn AI trước hoặc ngay khi người dùng tiếp cận nội dung)
+10
+; lỗi vỡ dấu tiếng Việt nếu dùng nhầm các phông chữ chiêm tinh cổ điển thiếu tập ký tự Việt như Cinzel
+13
+; và ngưỡng kinh tế của việc tự vận hành LLM—nơi tính toán mô hình hóa theo bảng giá tháng 12/2026 cho thấy gọi API định tuyến đa mô hình rẻ hơn tự thuê cụm GPU vLLM sẵn sàng cao (2× RTX 4090) cho đến khi vượt ngưỡng khoảng 62.300 lượt luận giải VIP/tháng (khi đối chiếu với Claude Sonnet 5.6)
+15
+.
+1. Nghiên Cứu Chuyên Sâu 5 Hệ Thống Huyền Học và Động Cơ Tính Toán Xác Định
+Giai đoạn nghiên cứu nền tảng cần giải mã chính xác quy tắc thiên văn, lịch pháp và các điểm dị biệt trường phái của từng bộ môn. Nguyên tắc chung của các nền tảng uy tín hiện đại (như NhatNguyet.org, HuyenCo.vn, Astro-Seek) là không bao giờ âm thầm áp đặt một quy ước ẩn; thay vào đó, hệ thống minh bạch hóa toàn bộ tham số đầu vào (School Configuration) để người dùng hoặc AI Agent chọn đúng trường phái trước khi lập lá số
+4
+.
+1.1. Lá Số Tử Vi Đẩu Số: Dị Biệt Trường Phái và Sai Lệch Múi Giờ Lịch Pháp
+Tử Vi Đẩu Số lập bản đồ 12 cung Địa Chi (từ Tý đến Hợi) dựa trên năm, tháng, ngày, giờ sinh Âm lịch và giới tính
+3
+. Trong thực tế nghiên cứu Việt – Hoa, có ba dòng trường phái lớn với triết lý đọc lá số khác nhau sâu sắc mà cả động cơ an sao lẫn kho tri thức RAG đều phải tách riêng
+17
+.
+Nam Phái (Tam Hợp Phái, thịnh hành tại Việt Nam) lấy cấu trúc tĩnh của 14 chính tinh, hơn 100 phụ tinh, hệ thống 5 bậc độ sáng (Miếu, Vượng, Đắc, Bình, Hãm; một số nhánh miền Nam dùng Nhàn Địa thay cho Đắc Địa), cặp sao Tuần – Triệt và quan hệ Tam phương Tứ chính (tam hợp và xung chiếu) làm trọng tâm
+17
+. Trong lối đọc này, Tứ Hóa (Lộc, Quyền, Khoa, Kỵ) chủ yếu dựa vào Can năm sinh (Sinh niên Tứ Hóa) như một tầng nhấn tĩnh đặt lên cách cục; vận hạn xét đủ Đại hạn 10 năm, Tiểu hạn và Lưu niên
+18
+.
+Trái lại, Bắc Phái (Tứ Hóa Phi Tinh — Khâm Thiên Môn, Hà Lạc) ít phụ thuộc độ sáng Miếu/Vượng/Hãm và Tuần/Triệt, tinh giản bàn số xuống 18 sao (14 chính tinh cùng Tả Hữu Xương Khúc) khi luận Tự Hóa hoặc 36 sao khi luận Phi Cung
+17
+. Toàn bộ phương pháp xoay quanh việc dùng Thiên Can của từng cung để phát hóa, theo dõi dòng năng lượng bay giữa các cung (Phi hóa, Tự hóa, Chuyển kỵ), kết hợp Lai Nhân Cung (cung mang Can trùng Can năm sinh) để lần dấu nhân quả và định Ứng kỳ; Đại vận khởi từ cung Mệnh và không dùng Tiểu hạn
+18
+. Đứng giữa hai cực là Trung Châu Phái (Hồng Kông – Đài Loan, tiêu biểu là Vương Đình Chi) dung hòa tinh diệu với biến hóa Tứ Hóa theo một số quy tắc an riêng
+19
+, và hệ Thiên Kỷ của Nghê Hải Hạ (nền tảng kho mã nguồn mở Renhuai123/ziwei-doushu) phối hợp Tử Vi cùng Dương Trạch 64 quẻ và hiệu chỉnh giờ Mặt Trời thực
+27
+.
+Sai sót kỹ thuật dễ gặp nhất khi xây dựng phần mềm Tử Vi tại Việt Nam nằm ở múi giờ Âm lịch, bảng an Tứ Hóa, quy ước tháng nhuận và giờ Tý muộn. Theo đối chiếu kỹ thuật giai đoạn 1900–2100 của dự án mã nguồn mở Nhat-Nguyet, việc dùng bộ lịch Âm tính theo giờ Bắc Kinh (UTC+8, như thư viện lunar-javascript) cho người sinh tại Việt Nam (UTC+7) gây lệch tới 2.724 ngày Âm lịch và 9 năm khác ngày Tết Nguyên Đán (do ranh giới ngày Sóc theo giờ địa phương khác nhau và các điều chỉnh lịch sử trước năm 1960)
+29
+. Toàn bộ các tham số dị biệt dưới đây cần được đóng gói thành đối tượng ZiWeiSchoolConfig tường minh:
+
+
+Tham số cấu hình
+	Chuẩn Toàn Thư / Nam Phái phổ biến (VN)
+	Phái Thiên Lương (Tử Vi Nghiệm Lý)
+	Trung Châu Phái (Vương Đình Chi)
+	Bắc Phái Phi Tinh / Thiên Kỷ (TQ)
+	Tứ Hóa Can Canh
+	Nhật – Vũ – Âm – Đồng
+16
+	Nhật – Vũ – Đồng – Âm
+16
+	Nhật – Vũ – Âm – Đồng
+32
+	Nhật – Vũ – Âm – Đồng (hoặc Phủ Khoa tùy nhánh)
+33
+	Tứ Hóa Can Nhâm
+	Lương – Vi – Tả Phù – Vũ
+16
+	Lương – Vi – Thiên Phủ – Vũ
+16
+	Lương – Vi – Thiên Phủ – Vũ
+26
+	Lương – Vi – Tả Phù – Vũ
+32
+	Tứ Hóa Can Mậu
+	Tham – Âm – Hữu Bật – Cơ
+30
+	Tham – Âm – Hữu Bật – Cơ
+30
+	Tham – Âm – Thái Dương – Cơ
+26
+	Tham – Âm – Hữu Bật – Cơ
+35
+	Tứ Hóa Can Quý
+	Phá – Cự – Thái Âm – Tham
+30
+	Phá – Cự – Thái Âm – Tham
+30
+	Phá – Cự – Thái Âm – Tham (Tạ Phồn Trị: Thiên Đồng Khoa)
+26
+	Phá – Cự – Thái Âm – Tham
+31
+	Khôi – Việt tuổi Canh
+	Tân Biên (VN): Ngọ / Dần
+16
+	Ngọ / Dần
+16
+	Toàn Thư: Sửu / Mùi
+16
+	Toàn Thư: Sửu / Mùi
+16
+	Xử lý Tháng nhuận
+	Tính như tháng chính cùng số (mặc định VN)
+16
+	Tính như tháng chính
+16
+	Chia đôi tại ngày 15 (tùy chọn)
+16
+	Chia đôi tại ngày 15 (split)
+17
+	Mệnh Chủ & Giờ Tý (23–24h)
+	Mệnh chủ theo Chi năm sinh; 23h phổ biến tính sang ngày sau
+16
+	Theo Chi năm sinh
+16
+	Mệnh chủ theo Chi cung Mệnh
+16
+	Mệnh chủ theo Chi cung Mệnh; tùy chọn Tý sớm/muộn
+37
+	Múi giờ Âm lịch
+	Bắt buộc UTC+7 (Hà Nội)
+3
+	UTC+7 (Hà Nội)
+29
+	UTC+8 (Hồng Kông/Đài Loan)
+29
+	UTC+8 + Hiệu chỉnh Giờ Mặt Trời thực
+27
+	1.2. Bát Tự Tứ Trụ (Tử Bình): Thiên Văn Tiết Khí, Giờ Mặt Trời Thực và Ngũ Đại Pháp Thủ Dụng Thần
+Khác hoàn toàn với Tử Vi dựa vào Âm lịch, Bát Tự (Tứ Trụ) là hệ thống lịch Mặt Trời dựa trên vị trí kinh độ hoàng đạo của Mặt Trời
+39
+. Trụ Năm không chuyển giao vào mùng 1 Tết Nguyên Đán mà đổi tại đúng thời khắc tiết Lập Xuân (thường rơi vào 3–5/2 Dương lịch; chẳng hạn năm 2024 là đúng 16:27:07 theo giờ chuẩn Trung Quốc UTC+8)
+39
+. Tương tự, 12 Trụ Tháng chuyển đổi tại đúng 12 Tiết (Jie: Lập Xuân, Kinh Trập, Thanh Minh, Lập Hạ, Mang Chủng, Tiểu Thử, Lập Thu, Bạch Lộ, Hàn Lộ, Lập Đông, Đại Tuyết, Tiểu Hàn)
+40
+. Một điểm kỹ thuật tinh tế nhưng sống còn: Trụ Năm và Trụ Tháng phải so sánh thời khắc sinh tuyệt đối (quy đổi về cùng mốc UTC) với thời điểm thiên văn của Tiết khí chứ không dùng giờ Mặt Trời thực
+40
+. Ngược lại, Trụ Ngày (chu kỳ 60 ngày độc lập, với mốc đối chiếu 01/01/2000 là ngày Mậu Ngọ số 55) và Trụ Giờ (suy từ Can ngày theo phép Ngũ Thử Độn) lại chịu chi phối trực tiếp bởi Giờ Mặt Trời Thực (True Apparent Solar Time) tại nơi sinh
+40
+.
+Giờ đồng hồ dân sự có thể lệch xa vị trí thực của Mặt Trời do ba yếu tố: giờ mùa hè lịch sử (DST), khoảng cách kinh độ so với kinh tuyến chuẩn múi giờ (mỗi 1° kinh độ lệch 4 phút thời gian), và Phương trình Thời gian (Equation of Time, EoT)—độ lệch giữa Mặt Trời trung bình và Mặt Trời thực do độ lệch tâm quỹ đạo cùng độ nghiêng trục Trái Đất, dao động khoảng −14 đến +16 phút (biên độ gần 30 phút)
+40
+:
+  
+
+Trong đó    là kinh độ địa lý (độ Đông dương, Tây âm) và    được tính theo xấp xỉ năm phân đoạn của NOAA
+43
+. Với khung 2 giờ cho mỗi Địa Chi, chênh lệch 15–30 phút (hoặc thậm chí hơn 2 tiếng tại các thành phố nằm xa kinh tuyến chuẩn, như trường hợp thực nghiệm lệch tới 141 phút) đủ làm đổi Trụ Giờ đối với người sinh sát ranh giới
+40
+. Động cơ Bát Tự cũng phải cho phép người dùng chọn quy ước Giờ Tý muộn (23:00–23:59): giữ nguyên Trụ Ngày hiện tại (chỉ tính Can Giờ theo ngày hôm sau) hay lật Trụ Ngày sang ngày mới
+40
+.
+Trước khi truyền dữ liệu vào AI, động cơ quy tắc Bát Tự cần hoàn tất 4 bước tính toán định lượng:
+1. Chiết xuất Tàng Can và Định lượng Ngũ Hành: Mỗi Địa Chi ẩn chứa 1–3 Thiên Can (Bản khí, Trung khí, Dư khí); có thể gán trọng số chuẩn hóa (ví dụ 0,5 / 0,3 / 0,2 cho Bản/Trung/Dư khí trong một số bộ máy tính hiện đại
+2. 45
+3. ) và quy đổi tỷ lệ 5 hành Kim – Mộc – Thủy – Hỏa – Thổ
+4. 16
+5. .
+6. Tính Thập Thần và Chấm điểm Vượng/Nhược Nhật Chủ: Đối chiếu 7 chữ còn lại với Nhật Chủ (Can ngày) để sinh 10 Thập Thần (Tỷ Kiên, Kiếp Tài, Thực Thần, Thương Quan, Chính Tài, Thiên Tài, Chính Quan, Thất Sát, Chính Ấn, Thiên Ấn), đồng thời xét Đắc Lệnh (Nguyệt lệnh), Đắc Địa (thông căn tại các Chi) và Đắc Thế (sinh trợ từ Can lộ) để phân 5 cấp từ Rất Nhược đến Rất Vượng
+7. 16
+8. .
+9. Xác định Dụng Thần – Hỷ Thần – Kỵ Thần theo 5 Đại Pháp: Tránh lỗi "thiếu hành nào bù hành đó" mà phải lập cây quyết định theo thứ tự Tử Bình chính tông: (i) Tòng Cách / Chuyên Vượng (ngoại cách thuận thế cực vượng); (ii) Điều Hậu (Cùng Thông Bảo Giám — sinh mùa đông quá lạnh cần Hỏa sưởi, mùa hè quá nóng khô cần Thủy nhuận); (iii) Bệnh Dược (Thần Phong Thông Khảo — trị đúng "bệnh" trọng yếu của cục); (iv) Thông Quan (dùng hành trung gian hóa giải hai hành tương khắc); và (v) Phù Ức (theo kinh nghiệm thực hành Tử Bình, đây là trục áp dụng cho khoảng 75% lá số nội cách: Thân vượng dùng Khắc/Tiết/Hao, Thân nhược dùng Sinh/Trợ)
+10. 16
+11. .
+12. Lập chuỗi Đại Vận 10 năm và Lưu Niên: Xác định chiều thuận (Dương Nam, Âm Nữ) hoặc nghịch (Âm Nam, Dương Nữ), đo khoảng cách từ thời điểm sinh đến Tiết khí kế tiếp/liền trước theo quy ước 3 ngày = 1 năm tuổi khởi vận (tương đương 1 ngày = 4 tháng)
+13. 39
+14. .
+1.3. Bản Đồ Sao Tây Phương và Cung Hoàng Đạo: Tọa Độ Hoàng Đạo và Bài Toán Hệ Thống Nhà
+Chiêm tinh học Tây phương sử dụng Hoàng đạo Nhiệt đới (Tropical Zodiac) gắn mốc 0° Bạch Dương với điểm Xuân phân—khác với Chiêm tinh Ấn Độ (Vedic/Jyotish) dùng Hoàng đạo Sao (Sidereal) hiện lệch khoảng 24°
+50
+. Cung Hoàng Đạo đại chúng (Daily/Weekly Horoscope) thực chất chỉ khai thác duy nhất vị trí Mặt Trời (Sun Sign), nhưng đây lại là phễu thu hút lưu lượng SEO và người dùng trẻ hiệu quả nhất vì không đòi hỏi phải nhớ giờ sinh
+50
+. Khi nâng cấp lên Bản đồ sao (Natal Chart), động cơ thiên văn cần tính chính xác tọa độ hoàng đạo của 10 thiên thể chính (Mặt Trời, Mặt Trăng, Thủy, Kim, Hỏa, Mộc, Thổ, Thiên Vương, Hải Vương, Diêm Vương), các điểm nhạy cảm (Cung Mọc Ascendant, Thiên Đỉnh Midheaven/MC, Nút Bắc/Nam Mặt Trăng, Chiron, Black Moon Lilith), hệ thống 12 Nhà và mạng lưới Góc chiếu (Aspects): 5 góc chiếu chính Ptolemaic (0° Conjunction, 60° Sextile, 90° Square, 120° Trine, 180° Opposition) cùng các góc chiếu phụ (30° Semi-sextile, 150° Quincunx)
+2
+. Hệ sinh thái chuyên sâu cần mở rộng sang biểu đồ Transit (quá cảnh hiện tại), Synastry (so sánh 2 người), Composite (bản đồ quan hệ chung), Solar Return (biwheel sinh nhật), Secondary Progressions và Astrocartography
+2
+.
+Một phát hiện thực nghiệm quan trọng cho việc thiết kế phần mềm là độ phân rẽ giữa hệ thống Nhà Placidus và Whole Sign. Tuy Placidus là mặc định ở đa số phần mềm hiện đại, hệ thống này chia nhà theo thời gian nên sinh kích thước nhà không đều, gây hiện tượng "cung bị nuốt" (intercepted sign) và gãy hoàn toàn về mặt toán học trên vĩ độ 66,56°
+51
+. Theo mô phỏng 3.000 lá số ngẫu nhiên (1950–2030) của Shymea và mô hình dữ liệu sinh Mỹ năm 2025 của Zodiscope, khoảng 51% hành tinh đổi nhà ở Xích đạo và 59% đổi nhà ở vĩ độ London (52°N), với trên 99% lá số có ít nhất một hành tinh dịch chuyển khi chuyển đổi giữa hai hệ thống
+51
+. Trong khi đó, Whole Sign (1 cung 30° = 1 nhà) là chuẩn bắt buộc cho kỹ thuật cổ điển Annual Profections và chống nhiễu giờ sinh tốt hơn hẳn
+51
+.
+  
+
+Từ các bằng chứng định lượng trên, động cơ tính toán cần tự động xử lý ba tình huống biên ngay trên giao diện: (1) khi người dùng sinh ở vĩ độ cao hoặc ước chừng giờ sinh (±15 phút), chủ động đề xuất Whole Sign thay vì để Placidus gây méo cung
+51
+; (2) khi thiếu giờ sinh, tuyệt đối không tự điền mốc 12:00 trưa mà ẩn 12 Nhà/Cung Mọc (Bản đồ sao) hoặc lập Tam Trụ (Bát Tự) kèm cảnh báo giới hạn
+43
+; và (3) mặc định áp dụng lịch Âm Việt Nam UTC+7 cho Tử Vi, kèm nút chuyển tường minh sang UTC+8 khi đối chiếu cổ thư Trung Hoa
+29
+.
+1.4. Tarot (Chuẩn Rider–Waite–Smith): Cấu Trúc Nguyên Mẫu và Cầu Nối Liên Hệ Thống
+Bộ bài Tarot tiêu chuẩn theo truyền thống Rider–Waite–Smith (xuất bản nguyên bản 1910–1911; bản in năm 1920 hiện thuộc phạm vi công cộng) gồm 78 lá bài chia thành hai tầng ngữ nghĩa
+60
+. Tầng thứ nhất là 22 lá Ẩn Chính (Major Arcana, đánh số 0 – The Fool đến XXI – The World) biểu đạt các nguyên mẫu tâm lý sâu sắc, bước ngoặt lớn và chủ đề dài hạn của đời người
+63
+. Tầng thứ hai là 56 lá Ẩn Phụ (Minor Arcana) phản ánh diễn biến thường nhật qua 4 chất (Suits) ứng với 4 Nguyên tố: Wands / Gậy (Lửa) cho ý chí, sáng tạo và hành động; Cups / Cốc (Nước) cho cảm xúc, tình yêu và trực giác; Swords / Kiếm (Khí) cho tư duy, quyết định và xung đột; và Pentacles / Tiền (Đất) cho công việc, tài chính và thể chất
+63
+. Mỗi chất gồm 10 lá số (Ace đến 10) và 4 lá Hoàng gia (Page, Knight, Queen, King) đại diện cho tính cách hoặc giai đoạn trưởng thành
+64
+.
+Khi thiết kế cấu trúc dữ liệu Tarot cho AI, cần xử lý chính xác hai nguyên lý cốt lõi: thứ nhất, lá bài Ngược (Reversed) không mặc định mang nghĩa "điềm xấu" mà phản ánh năng lượng đang bị tắc nghẽn, trì hoãn, hướng nội hoặc thái quá so với chiều Xuôi
+64
+; thứ hai, ngữ nghĩa thực sự chỉ hình thành khi giao thoa giữa lá bài, vị trí trải bài (Spread Position) và các lá lân cận—chẳng hạn trong trải bài kinh điển Celtic Cross 10 lá (gồm 6 lá Chữ Thập ở bên trái: Hiện tại, Thử thách, Nền tảng, Quá khứ gần, Tiềm năng cao nhất, Tương lai gần; và 4 lá Quyền Trượng ở bên phải: Thái độ bản thân, Ảnh hưởng bên ngoài, Hy vọng & Nỗi sợ, Kết quả dự kiến)
+64
+.
+Điểm tạo lợi thế cạnh tranh đặc thù cho một nền tảng đa hệ thống là Bảng Tương Ứng Chiêm Tinh – Tarot (Golden Dawn / Book T): 22 lá Ẩn Chính ánh xạ trực tiếp sang 12 Cung Hoàng Đạo (như The Emperor – Bạch Dương, The Hermit – Xử Nữ, Death – Bọ Cạp, The Star – Bảo Bình) và 10 Hành tinh (7 hành tinh cổ điển cùng 3 ngoại hành tinh hiện đại Uranus cho The Fool, Neptune cho The Hanged Man, Pluto cho Judgement)
+62
+. Cơ chế này cho phép AI Agent tự động nối lá bài vừa rút sang vị trí Cung/Nhà tương ứng trên Bản đồ sao gốc của người dùng để cá nhân hóa lời giải sâu sắc hơn hẳn các ứng dụng Tarot đơn lẻ.
+1.5. Ma Trận Thư Viện Mã Nguồn Mở và Bẫy Bản Quyền Thương Mại (Cập Nhật 2026)
+Trước khi khởi tạo mã nguồn, việc kiểm toán giấy phép các thư viện tính toán là bắt buộc. Nhiều dự án chiêm tinh thương mại đã gặp rủi ro pháp lý nghiêm trọng vì Mục 13 của giấy phép AGPL-3.0 trên Swiss Ephemeris, pyswisseph và Kerykeion: bất kỳ web app hay SaaS nào chạy mã AGPL phục vụ người dùng qua mạng đều phải mở mã nguồn toàn bộ ứng dụng, trừ khi mua giấy phép thương mại
+6
+. Giới luật sư bản quyền cảnh báo rằng việc tách riêng pyswisseph thành một microservice chưa chắc miễn trừ được nghĩa vụ AGPL; thậm chí, vì gói Python pyswisseph trên PyPI chỉ công bố bản quyền AGPL-3.0-only, câu hỏi liệu mua giấy phép thương mại cho thư viện C gốc có phủ lên wrapper Python này hay không vẫn chưa được giải quyết dứt điểm
+6
+.
+
+
+Bộ môn
+	Thư viện / Dự án
+	Ngôn ngữ
+	Giấy phép & Chi phí thương mại
+	Đánh giá kỹ thuật & Khuyến nghị sử dụng
+	Tử Vi & Bát Tự (Chuẩn VN)
+	Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology
+	TS/JS & Python
+	MIT (Code) / CC BY 4.0 (Data)
+4
+	Ưu tiên số 1 cho thị trường VN. Lịch âm UTC+7 đối chiếu NASA/IMCCE 1900–2100; có Tuần/Triệt, chọn trường phái, 17.291 test vectors đồng nhất JS/Python, 14 MCP tools, tương thích API iztro
+4
+.
+	Tử Vi Đẩu Số (Đa ngôn ngữ)
+	SylarLong/iztro (+ react-iztro, iztro-py)
+	TS/JS, Python
+	Mã nguồn mở (xác minh tệp LICENSE gốc trên repo trước khi thương mại hóa)
+68
+	Cộng đồng lớn, hỗ trợ vi-VN, tùy biến Tứ Hóa qua plugin từ v2.3.0 và có openai-iztro-agents
+5
+. Lưu ý: Mặc định dùng lịch TQ (UTC+8), cần bọc thêm lớp chuyển đổi Âm lịch VN
+29
+.
+	Tử Vi (Hệ Thiên Kỷ)
+	Renhuai123/ziwei-doushu
+	TypeScript
+	MIT (Code) / CC BY 4.0 (Dataset luận) / CC BY-NC-SA 4.0 (Ghi chú Nghê Hải Hạ)
+8
+	Có bảng Giờ Mặt Trời thực 35.050 địa điểm & kho dataset đồ sộ
+27
+. Bẫy bản quyền: Loại bỏ tuyệt đối thư mục research/nishi (phi thương mại) khỏi sản phẩm thu phí
+8
+.
+	Tử Vi (Python VN cũ)
+	doanguyen/lasotuvi
+	Python
+	Mã nguồn mở
+71
+	Hữu ích để đối chiếu Nam phái cổ điển, nhưng cần viết lại bộ unit-test vì từng ghi nhận lỗi cộng đồng ở vòng Tràng Sinh, sao Thai/Dưỡng và âm dương thuận nghịch lý
+72
+.
+	Bát Tự & Lịch Tiết Khí
+	6tail/tyme4ts & 6tail/tyme4py (bản kế thừa lunar-python)
+	TS/JS, Python
+	MIT
+73
+	Ưu tiên số 1 cho Tiết khí & Bát Tự. Thiết kế sạch, dùng thuật toán Thọ Tinh Thiên Văn Lịch (sxwnl), bản v1.5.x cuối 2026 đã sửa lỗi giao tiết sát nửa đêm
+73
+.
+	Bản đồ sao (Chuẩn Swiss)
+	Swiss Ephemeris / pyswisseph / immanuel-python / @swisseph/*
+	C, Python, TS
+	AGPL-3.0 hoặc mua CHF 700 một lần (Swiss Pro License cho thư viện C gốc)
+7
+	Độ chính xác chuẩn vàng (milliarcsecond từ NASA JPL DE431/DE441)
+7
+. Chỉ dùng cho SaaS mã nguồn đóng nếu mua Swiss Pro License (gọi trực tiếp C/binding tương thích giấy phép)
+7
+.
+	Bản đồ sao (Hệ Kerykeion v6)
+	g-battaglia/kerykeion + LibEphemeris (hoặc Hosted Astrologer-API)
+	Python / Rust
+	AGPL-3.0 (tự host); hoặc Thuê Hosted API (không dính AGPL)
+2
+	Phiên bản v6 đã tách khỏi Swiss Ephemeris sang LibEphemeris dùng thẳng NASA/JPL DE440/DE441, xuất Pydantic JSON & SVG
+2
+. Nếu tự host mã nguồn đóng vẫn bị ràng buộc AGPL-3.0; gọi Hosted API sẽ sạch bản quyền
+2
+.
+	Bản đồ sao (Sạch AGPL để tự host)
+	Moira (Python/C++17), French Ephemeris (Rust), XALEN
+	Python, Rust
+	Moira: MIT
+80
+; XALEN: Apache-2.0
+67
+; French Eph: USD 200 một lần
+79
+	Lựa chọn tối ưu cho SaaS mã nguồn đóng tự host. Moira đọc trực tiếp nhân NASA JPL SPK DE441 (public domain); French Ephemeris (Rust, thread-safe cho FastAPI) tương thích API pyswisseph với phí chỉ $200/công ty
+79
+. Lưu ý: flatlib đã ngừng bảo trì từ tháng 10/2026
+81
+.
+	Vẽ Biểu đồ Sao (Frontend)
+	AstroDraw/AstroChart
+	TypeScript/JS
+	MIT
+82
+	Tách hẳn lớp hiển thị SVG (600×600px) khỏi động cơ thiên văn; nhận trực tiếp JSON vị trí hành tinh và đỉnh nhà
+82
+.
+	Tarot (78 lá + MCP)
+	Tarotoo-com/tarotoo-tarot-dataset & tarotoo-mcp-server
+	JSON, JS, Python
+	MIT
+84
+	Đủ 78 lá × 22 trường dữ liệu (xuôi/ngược, tình yêu, sự nghiệp, tâm trạng, tâm linh, hành tinh, cung hoàng đạo, yes/no), đóng gói sẵn 5 MCP tools
+62
+.
+	2. Phân Tích Đối Thủ, Tính Năng Web và Kiến Trúc Đổi Theme Động Theo Tính Năng
+Thị trường phần mềm huyền học năm 2026 chia thành hai thái cực rõ rệt: nhóm "công cụ học thuật" có độ chính xác cao nhưng giao diện dày đặc, khô khan (Astro.com, Astro-Seek, Lyso.vn) và nhóm "ứng dụng tiêu dùng AI" tối giản, mạnh về tâm lý học và lan truyền xã hội (Co-Star, The Pattern, Xem-Tuvi.com)
+3
+. Lợi thế định vị cho sản phẩm của bạn là hội tụ cả hai cực: độ chính xác thiên văn – lịch pháp có dẫn chứng cổ thư, đặt trong giao diện đổi theme giàu cảm xúc theo từng bộ môn và trợ lý AI Agent thông minh.
+2.1. Bản Đồ Đối Thủ Quốc Tế – Việt Nam và 5 Tính Năng Tạo Khác Biệt
+Nền tảng
+	Phân khúc & Điểm mạnh cốt lõi
+	Giao diện (UI/UX) đặc trưng
+	Mô hình doanh thu (Monetization)
+	Bài học áp dụng cho dự án
+	Astro.com (Quốc tế)
+	Chuẩn mực độ chính xác (Swiss Ephemeris), Extended Chart Selection tùy biến sâu
+50
+.
+	Cổ điển, mật độ chữ cao, yêu cầu tạo hồ sơ miễn phí trước khi hiện biểu đồ
+50
+.
+	Freemium + bán báo cáo PDF biên soạn bởi chiêm tinh gia + gói đăng ký.
+	Phải có chế độ "Chuyên sâu" cho người học (chọn hệ Nhà, trường phái, xem bảng số liệu chi tiết).
+	Astro-Seek.com (Quốc tế)
+	Thư viện máy tính chiêm tinh miễn phí lớn nhất (Solar Return, Profections, Fixed Stars, Astrocartography)
+50
+.
+	Công cụ tra cứu tốc độ cao, không chặn tường phí ở phần tính toán
+50
+.
+	Quảng cáo + ủng hộ tự nguyện
+50
+.
+	Miễn phí 100% lớp lập lá số & công cụ tra cứu để thống trị SEO và nuôi dưỡng cộng đồng.
+	Co-Star (Quốc tế)
+	Khoảng 4,3 triệu người dùng hoạt động (theo thống kê blog phân tích ứng dụng); mạnh về So sánh bạn bè và thông báo đẩy hằng ngày
+86
+.
+	Tối giản cực độ (Minimalist đen – trắng), phông chữ sắc lạnh kiểu tạp chí
+87
+.
+	Freemium + mua lẻ câu hỏi AI / báo cáo tương hợp (ước tính tài liệu ngành $12–15M/năm)
+87
+.
+	Tích hợp tính năng "So sánh lá số với bạn bè/người yêu" qua liên kết mời để tạo tăng trưởng lan truyền tự nhiên
+86
+.
+	The Pattern (Quốc tế)
+	Khoảng 15 triệu người dùng hoạt động (theo blog phân tích); ẩn thuật ngữ chuyên môn, chuyển hóa thành tâm lý học & chu kỳ sống
+86
+.
+	Tối giản mềm mại, tập trung vào hội thoại AI sâu ("Your Pattern") và cộng đồng đồng cảm
+86
+.
+	Freemium + thuê bao mở khóa chu kỳ tương lai & hội thoại AI
+86
+.
+	Thêm công tắc "Chế độ ngôn ngữ" (Đời thường – Tâm lý vs Học thuật – Cổ thư) ngay trên kết quả luận giải.
+	Labyrinthos & Biddy Tarot (Quốc tế)
+	Học Tarot, nhật ký trải bài, bảng tương ứng Chiêm tinh – Tarot, cộng đồng thực hành
+90
+.
+	Huyền bí hiện đại (nền tím/đêm sâu kết hợp nét vàng kim mảnh).
+	Labyrinthos: $9,99/tháng (US) + workbook $25 + bán bài vật lý
+87
+; Biddy: $33–$97/tháng
+91
+.
+	Xây dựng Nhật ký Tarot & Vận hạn (Journal) giúp người dùng lưu dấu sự kiện thực tế để kiểm chứng theo thời gian.
+	Tuvi.vn / Lyso.vn / TuviGlobal (Việt Nam)
+	Cộng đồng diễn đàn lâu năm; cho phép ẩn tên/ngày sinh, phân quyền chia sẻ lá số, lưu danh sách lá số
+88
+.
+	Kiểu cổng thông tin truyền thống, lá số giấy cổ điển.
+	Freemium (đăng ký mở khóa hạn tuần/tháng) + bán sách & dịch vụ chuyên gia
+94
+.
+	Hỗ trợ nút Ẩn danh (Che họ tên/ngày sinh) khi xuất ảnh PNG chia sẻ lên mạng xã hội
+3
+.
+	Xem-Tuvi.com & NhatNguyet.org (Việt Nam, 2026)
+	Xem ẩn danh không bắt đăng ký; Dò giờ sinh qua ~20 câu hỏi; trích dẫn nguồn cổ thư; tích hợp rào chắn an toàn AI
+3
+.
+	Hiện đại, sạch sẽ, định vị nhân văn ("la bàn tham khảo, không hù dọa")
+3
+.
+	Thanh toán 1 lần (Pay-per-use) từ 49.000đ/lượt (chuyển khoản QR ngân hàng/MoMo) cho báo cáo PDF A4 20 trang, không ép subscription
+3
+.
+	Người dùng Việt ưu tiên gói mua lẻ theo lượt / nạp Credit qua VietQR hơn là trừ thẻ tự động hằng tháng
+3
+.
+	
+
+Để tạo khác biệt rõ rệt ngay từ phiên bản đầu, sản phẩm nên triển khai 5 tính năng mũi nhọn sau lớp lập lá số miễn phí:
+1. Phễu Cung Hoàng Đạo & Hồ Sơ Đa Hệ (Single-Input, 5-System Profile): Cho phép khách truy cập xem ngay thông điệp Cung Hoàng Đạo hằng ngày không cần giờ sinh; khi nhập đủ ngày – giờ – nơi sinh một lần duy nhất, hệ thống tự động mở đồng bộ cả Tử Vi, Bát Tự và Bản đồ sao mà không phải điền lại
+2. 39
+3. .
+4. Trình Dò Giờ Sinh Tương Tác (Rectification Wizard): Chuỗi 15–20 câu hỏi về hình dáng, tính cách và mốc sự kiện đã qua giúp thu hẹp khung giờ sinh cho nhóm người dùng Việt Nam không nhớ chính xác giờ đẻ
+5. 3
+6. .
+7. Soi Chiếu Liên Hệ Thống (Cross-System Synthesis): AI Agent đối chiếu điểm hội tụ giữa Tử Vi và Bát Tự ("Song hệ")
+8. 47
+9. hoặc liên kết lá Tarot vừa rút với quá cảnh (Transit) Chiêm tinh trong ngày
+10. 66
+11. , ưu tiên nêu bật các tín hiệu đồng quy thay vì liệt kê rời rạc.
+12. Tương Hợp Quan Hệ & Thẻ Chia Sẻ Lan Truyền (Viral Artifacts): So sánh Synastry (Tây phương), cặp cung Phu Thê/Mệnh/Phúc (Tử Vi) và Hợp/Xung Địa Chi (Bát Tự), xuất ảnh tóm tắt tỷ lệ dọc 9:16 sẵn chế độ ẩn tên thật cho TikTok/Story.
+13. Minh Bạch Trường Phái & Dẫn Chứng Cổ Thư: Mọi luận điểm quan trọng đều gắn thẻ nguồn (tên sách, chương, câu phú hoặc góc chiếu) kèm nút chuyển tức thời giữa Nam Phái ↔ Bắc Phái và Placidus ↔ Whole Sign để xem sự thay đổi trực tiếp trên biểu đồ
+14. 4
+15. .
+2.2. Hệ Thống 3 Chủ Đề Giao Diện Động (Feature-Driven Themes) và Kiểm Định Typography Tiếng Việt
+Để thực hiện yêu cầu website tự động thay đổi theme dựa trên tính năng đang dùng, mỗi nhóm bộ môn cần sở hữu một không gian thị giác đặc trưng (nền, bề mặt thẻ, độ bo góc, hệ màu chuyên ngành như Ngũ Hành, Góc chiếu, 4 Chất bài Tarot và họ chữ tiêu đề) trong khi thanh điều hướng tổng thể vẫn giữ nguyên cấu trúc nhận diện. Toàn bộ các token màu dưới đây đã được tính toán độ chói tương đối theo chuẩn WCAG 2.1, bảo đảm mọi cặp chữ–nền và màu ký hiệu chuyên ngành đều đạt mức AA (≥ 4,5:1) đến AAA (≥ 7,0:1) trên cả nền chính lẫn bề mặt thẻ
+15
+.
+  
+
+Cảnh báo quan trọng về Typography tiếng Việt: Rất nhiều trang chiêm tinh và Tarot quốc tế chuộng các phông chữ có chân cổ điển như Cinzel hay Bodoni Moda. Tuy nhiên, kiểm định trực tiếp tệp METADATA.pb trên Google Fonts (do ColorME và SparkLabX thực hiện) cho thấy Cinzel, Bodoni Moda, Abril Fatface và Parisienne không có bộ ký tự vietnamese (thiếu tới 92–102 ký tự tiếng Việt)
+13
+. Khi hiển thị các chữ mang dấu chồng hai tầng (Mệnh, Thiên Phủ, Đế Vượng, Lộc Tồn), trình duyệt sẽ tự thay thế bằng phông dự phòng làm gãy nét nghiêm trọng
+13
+. Thay vào đó, hãy tự host qua next/font (để loại bỏ dịch chuyển bố cục CLS
+98
+) các họ chữ mã nguồn mở SIL OFL đã xác minh đủ 146/146 ký tự tiếng Việt:
+* Theme Cổ Học Đông Phương (Tử Vi & Bát Tự): Tiêu đề Noto Serif hoặc Lora; Nội dung Be Vietnam Pro (được thiết kế riêng với hệ dấu tiếng Việt thích ứng tối ưu độ cao dòng)
+* 100
+* .
+* Theme Tinh Tú Vũ Trụ (Bản Đồ Sao & Cung Hoàng Đạo): Tiêu đề Playfair Display (variable font); Nội dung Be Vietnam Pro phối hợp Inter (bật tính năng OpenType tabular numerals giúp bảng tọa độ hành tinh thẳng cột)
+* 101
+* .
+* Theme Huyền Bí Nhung Tối (Tarot): Tiêu đề Cormorant Garamond (chỉ dùng cho tiêu đề cỡ lớn, nới giãn dòng line-height tối thiểu 1.3 để nét thả không chạm dấu chồng tiếng Việt); Nội dung Be Vietnam Pro hoặc Mulish
+* 13
+* .
+2.3. Kiến Trúc Kỹ Thuật Đổi Theme Động Zero-FOUC (Next.js App Router + Tailwind CSS v4)
+Để chuyển đổi tức thì giữa 3 không gian thị giác khi người dùng đi qua /tu-vi, /bat-tu, /ban-do-sao và /tarot mà không bị nhấp nháy giao diện gốc (zero-FOUC) và không phải biên dịch nhiều bản CSS trùng lặp, hãy áp dụng mô hình Route-Scoped Semantic Tokens trên Next.js App Router kết hợp Tailwind CSS v4
+98
+:
+1. Một gói CSS duy nhất với @theme inline trong Tailwind CSS v4: Thay vì cấu hình tailwind.config.js như v3, Tailwind v4 cho phép nối trực tiếp CSS Custom Properties vào hệ lớp tiện ích (bg-surface, text-accent, font-heading) thông qua khối @theme inline ngay trong globals.css, giúp giữ kích thước CSS nén gzip rất gọn (khoảng 6–25 KB theo tài liệu triển khai chuẩn)
+2. 98
+3. . Toàn bộ giá trị màu và bán kính bo góc phải đặt trong :root và các bộ chọn [data-theme="..."]—không đặt trực tiếp hàm calc() bên trong @theme vì Tailwind sẽ biên dịch tĩnh tại thời điểm build làm mất khả năng đổi ở runtime; đồng thời tránh ghép chuỗi class động dạng bg-${token} vì bộ quét tĩnh sẽ bỏ sót
+4. 107
+5. .
+6. Áp đặt Theme từ Server Component theo Route Group (Zero-FOUC SSR): Chia cấu trúc thư mục App Router thành 3 nhóm tuyến độc lập: app/(eastern)/tu-vi, app/(eastern)/bat-tu, app/(celestial)/ban-do-sao, app/(celestial)/hoang-dao, và app/(tarot)/tarot. Mỗi layout.tsx của nhóm tuyến sẽ trả về thẻ bao bọc mang sẵn thuộc tính data-theme="eastern-paper" (hoặc "celestial-indigo", "velvet-mystique") ngay trong HTML đầu tiên từ server, đồng thời đồng bộ lên document.documentElement.dataset.theme cho thanh điều hướng và hộp thoại. Nếu cho phép người dùng tự đổi Sáng/Tối trong cùng một phân hệ (Giấy Dó ↔ Mực Đêm), hãy tích hợp @teispace/next-themes hoặc next-themes kèm script inline chống FOUC và thuộc tính suppressHydrationWarning trên <html>
+7. 98
+8. .
+9. Chuyển cảnh có kiểm soát bằng View Transitions API: Khi đổi phân hệ hoặc chuyển Sáng/Tối, bọc thao tác gán data-theme trong document.startViewTransition() để tạo hiệu ứng lan tròn (clip-path: circle(...)) mượt mà từ vị trí bấm chuột, và bắt buộc kiểm tra matchMedia('(prefers-reduced-motion: reduce)') để tôn trọng tùy chọn giảm chuyển động của thiết bị
+10. 108
+11. .
+
+
+/* src/app/globals.css — Kiến trúc Đa Theme Tailwind CSS v4 (1 bundle duy nhất) */
+@import "tailwindcss";
+
+
+:root,
+[data-theme="eastern-paper"] {
+  --bg: #F7F3E9; --surface: #EFE8D8; --text: #1E1915; --muted: #5A4E43;
+  --accent: #9E2A2B; --accent-2: #7A5510; --radius-card: 0.375rem;
+  --font-display: var(--font-noto-serif), Georgia, serif;
+}
+[data-theme="eastern-ink"] {
+  --bg: #14110F; --surface: #1E1916; --text: #F2EBE1; --muted: #B5A89A;
+  --accent: #E86A6B; --accent-2: #E2B866; --radius-card: 0.375rem;
+  --font-display: var(--font-noto-serif), Georgia, serif;
+}
+[data-theme="celestial-indigo"] {
+  --bg: #0B1021; --surface: #141B34; --text: #EEF2FF; --muted: #9AA6C8;
+  --accent: #E5B95C; --accent-2: #7DA8FF; --radius-card: 0.75rem;
+  --font-display: var(--font-playfair), Georgia, serif;
+}
+[data-theme="velvet-mystique"] {
+  --bg: #120B18; --surface: #1E1328; --text: #F5EFE6; --muted: #B8A6C9;
+  --accent: #D4AF6A; --accent-2: #C084FC; --radius-card: 1rem;
+  --font-display: var(--font-cormorant), Georgia, serif;
+}
+
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-secondary: var(--accent-2);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-be-vietnam-pro), system-ui, sans-serif;
+}
+3. Kiến Trúc AI Toàn Diện: Call API, Hybrid RAG và Phân Quyền AI Agent
+Đẩy thẳng mọi truy vấn của người dùng cùng một câu lệnh hệ thống dài vào một mô hình cao cấp duy nhất là sai lầm gây đội chi phí và dễ mất an toàn nhất ở các ứng dụng AI đời đầu. Kiến trúc chuẩn sản xuất năm 2026 tổ chức hệ thống thành bốn tầng tách biệt nhưng phối hợp khép kín: Tầng Động cơ Xác định qua MCP, Tầng Điều phối LangGraph có Chốt kiểm soát Phân quyền, Tầng Truy xuất Lai Hybrid RAG trên PostgreSQL hợp nhất, và Tầng Định tuyến Đa Mô hình kết hợp Rào chắn An toàn Đầu ra.
+  
+
+3.1. Chiến Lược Call API, Định Tuyến Đa Mô Hình và Điểm Hòa Vốn Tự Host (Cập Nhật Tháng 12/2026)
+Khi lập dự toán API LLM vào cuối tháng 12/2026, đội kỹ thuật cần cập nhật ngay bốn chuyển dịch lớn của thị trường để tránh xây dựng trên các định danh đã khai tử hoặc dự toán sai chi phí năm 2027. Thứ nhất, nhiều model quen thuộc đã bị ngừng cung cấp: Gemini 2.5 Pro và Gemini 2.5 Flash bị Google ngừng hỗ trợ từ 01/12/2026 (tự định tuyến sang Gemini 3.8 Flash và Gemini 3.5 Flash-Lite); GPT-5 bị tắt API ngày 11/12/2026; hai bí danh cũ deepseek-chat và deepseek-reasoner đã bị loại bỏ từ 24/07/2026
+109
+. Thứ hai, mức giá khuyến mãi của Gemini 3.8 Flash ($0,75 input / $3,75 output) chỉ kéo dài hết 31/12/2026 và tăng gấp đôi lên $1,50 / $7,50 từ 01/01/2027 (ngang giá Gemini 4 Hydrogen và Gemini Helium), nên mọi ngân sách vận hành năm 2027 phải tính theo biểu giá mới
+109
+.
+Thứ ba, từ 16/08/2026 DeepSeek áp dụng biểu giá 2 khung giờ: tăng gấp đôi (2×) vào khung cao điểm 01:00–04:00 và 06:00–10:00 UTC Thứ 2 đến Thứ 6 (trừ ngày lễ Trung Quốc)—quy đổi sang giờ Việt Nam (UTC+7) lại rơi đúng vào 08:00–11:00 và 13:00–17:00 các ngày trong tuần
+110
+. Ngoài khung giờ này (buổi tối, đêm và toàn bộ cuối tuần), giá giảm một nửa (deepseek-flash chạy trên DeepSeek-V4.1-Flash-1214 chỉ còn $0,15 input / $0,003 cache hit / $0,60 output)
+110
+. Thứ tư, đòn bẩy tiết kiệm mạnh nhất là Prompt Caching kết hợp Batch API: phần System Prompt + quy tắc trường phái + cấu trúc đầu ra (~1.500 token) lặp lại ở mọi yêu cầu được giảm 90%–98% phí đầu vào (Claude Sonnet 5.6 và GPT-6.2 Sol giảm 95% còn $0,10/1M; DeepSeek V4.1 Flash giảm ~98% còn $0,003/1M; Gemini tính phí lưu trữ cache theo giờ thay vì phí ghi)
+110
+, còn các tác vụ không cần phản hồi tức thì như sinh bài Cung Hoàng Đạo hằng ngày qua Batch API được giảm thẳng 50%
+112
+.
+
+
+Nhóm vai trò
+	Mô hình đại diện (12/2026)
+	Input / Cached / Output ($/1M tok)
+	Cửa sổ ngữ cảnh
+	Ưu điểm & Rủi ro cần cân nhắc
+	Router / Phân loại / Guardrail
+	Claude Haiku 5.5 (≤100K)
+114
+	$0,10 / $0,01 / $0,50
+	100K (tăng 5× nếu >100K)
+114
+	Nhanh, ổn định cho phân loại ý định & kiểm duyệt an toàn.
+	Router / Dự phòng nhẹ
+	OpenAI GPT-6 Luna
+111
+	$0,10 / $0,01 / $0,50
+	1,05M (>272K tăng giá)
+118
+	Rất rẻ, JSON Schema chặt; nên cấu hình dự phòng chéo với Haiku 5.5 vì một số cổng trung gian từng ghi nhận gián đoạn cấp nguồn cuối 2026
+118
+.
+	Lượt Miễn phí / Lưu lượng lớn
+	DeepSeek V4.1 Flash
+110
+	Off-peak: $0,15/$0,003/$0,60
+
+
+Peak: $0,30/$0,006/$1,20
+	1M (giá phẳng)
+110
+	Cache hit rẻ nhất thị trường, am hiểu sâu từ vựng Hán–Việt
+120
+. Lưu ý: Cần đánh giá tuân thủ khi dữ liệu đi qua máy chủ Trung Quốc
+121
+.
+	Lượt Miễn phí / Hạ tầng Google
+	Gemini 3.1 Flash-Lite / 3.5 Flash-Lite
+109
+	3.1: $0,25/$0,025/$1,50
+
+
+3.5: $0,30/$0,03/$2,50
+	1M (giá phẳng)
+112
+	Giá phẳng cho ngữ cảnh dài, đa phương thức; lưu ý 3.1 Flash-Lite dự kiến ngừng sớm nhất vào 07/05/2027
+112
+.
+	Trung cấp / Đa tác nhân (Agent)
+	OpenAI GPT-6.1 Terra hoặc Gemini 4 Hydrogen / Helium
+109
+	Terra: $1,00/$0,05/$5,00
+
+
+Hydrogen: $1,50/$0,075/$7,50
+	1M
+109
+	Cân bằng giữa suy luận gọi nhiều công cụ MCP và chi phí cho các bài so sánh tương hợp.
+	VIP / Văn chương Việt chuyên sâu
+	Claude Sonnet 5.6 hoặc OpenAI GPT-6.2 Sol
+114
+	$2,00 / $0,10 / $10,00
+	1M (Claude phẳng; GPT tăng >272K)
+116
+	Claude Sonnet 5.6 nổi bật về sắc thái tiếng Việt giàu thấu cảm và tuân thủ chặt dẫn chứng RAG
+114
+.
+	
+
+Để so sánh minh bạch giữa gọi API và tự thuê GPU chạy vLLM, mô hình chi phí dưới đây giả định một lượt luận giải chuyên sâu tiêu chuẩn tiêu thụ 4.000 token đầu vào (1.500 token system prompt được cache + 2.500 token JSON lá số và đoạn RAG mới) cùng 1.200 token bài luận đầu ra, kết hợp 35% tỷ lệ cache hit trên Redis cho các phần luận giải bản mệnh tĩnh (hash theo thông số sinh và trường phái). Chi phí tự host (TCO) được tính từ giá thuê GPU on-demand tháng 12/2026 (RunPod RTX 4090 ở mức $0,34/giờ; Spheron A100 80GB ở mức $1,48/giờ) nhân hệ số vận hành/dự phòng 1,4× (nằm trong dải thực nghiệm 1,3×–2× do các bài phân tích hạ tầng AI khuyến nghị) và quy đổi ở tỷ giá 26.000 VNĐ/USD
+15
+.
+  
+
+Kết luận tài chính rút ra rất dứt khoát: ở giai đoạn MVP và tăng trưởng (dưới 31.200 lượt VIP/tháng nếu dùng 1 GPU đơn hoặc dưới 62.300 lượt VIP/tháng với cụm sẵn sàng cao 2× RTX 4090), không nên tự thuê GPU chạy LLM mà hãy áp dụng định tuyến đa mô hình 3 tầng
+15
+. Tầng Router (Claude Haiku 5.5 hoặc GPT-6 Luna) phân loại ý định và chặn câu hỏi vi phạm chỉ tốn khoảng $0,09 cho 1.000 lượt; tầng miễn phí đẩy sang Gemini 3.1/3.5 Flash-Lite (hoặc DeepSeek V4.1 Flash ngoài giờ cao điểm sau khi đã gỡ sạch thông tin định danh cá nhân); còn tầng trả phí VIP chuyển sang Claude Sonnet 5.6 để đảm bảo chất lượng văn phong tiếng Việt tốt nhất
+15
+.
+3.2. Thiết Kế Pipeline Hybrid RAG Chuyên Sâu Cho Cổ Học Tiếng Việt
+Tìm kiếm vector thuần túy thường cho kết quả kém trên kho cổ học tiếng Việt do mật độ thuật ngữ Hán–Việt đối lập rất gần nhau trong không gian ngữ nghĩa: hai mệnh đề "Vũ Khúc Hóa Kỵ tại Thìn" và "Vũ Khúc Hóa Lộc tại Tuất" có độ tương đồng cosine rất cao nhưng cát hung hoàn toàn trái ngược; tương tự, tên các cách cục ("Cơ Nguyệt Đồng Lương", "Nhật Nguyệt Tịnh Minh") hay tên lá bài ("Three of Swords Reversed") đòi hỏi khớp từ khóa chính xác đi đôi với hiểu ngữ cảnh
+127
+.
+Hạ tầng Truy xuất Lai Hợp nhất trên PostgreSQL
+Thay vì vận hành rời rạc thêm cơ sở dữ liệu vector chuyên dụng ở giai đoạn đầu, kiến trúc năm 2026 khuyên dùng PostgreSQL hợp nhất kết hợp pgvector (chỉ mục HNSW) và phần mở rộng pg_search (ParadeDB) cho thuật toán BM25
+128
+. Từ phiên bản v0.27.0, ParadeDB hỗ trợ lưu đồng thời văn bản, trường lọc metadata và vector trong cùng một chỉ mục để thực thi Metadata Pre-Filtering trước khi chấm điểm vector—nhờ đó truy vấn của người xem Tử Vi Bắc Phái không bao giờ kéo nhầm sách Nam Phái hay Bát Tự
+128
+. Hai danh sách xếp hạng từ BM25 và Dense Vector được hợp nhất bằng công thức Reciprocal Rank Fusion (RRF) không phụ thuộc thang đo (thường đặt hằng số k = 60, có thể chỉnh trọng số bất đối xứng thiên về từ khóa hoặc ngữ nghĩa tùy kiểm thử thực tế)
+128
+:
+  
+
+Lựa Chọn Embedding và Cross-Encoder Reranker cho Tiếng Việt
+Ở tầng nhúng văn bản (Embedding), hai ứng viên mã nguồn mở hàng đầu là BAAI/bge-m3 (giấy phép MIT, ngữ cảnh 8.192 token, xuất đồng thời Dense, Sparse và ColBERT multi-vector—lưu ý hai nhánh Sparse/ColBERT cần công cụ chuyên biệt ngoài sentence-transformers chuẩn) và Qwen3-Embedding (0.6B/4B/8B, Apache-2.0, hỗ trợ Matryoshka nén chiều từ 4.096 xuống 512–1.024 để giảm 4× chi phí lưu trữ)
+127
+. Cần lưu ý tính khách quan về số liệu: điểm 70,58 trên MTEB đa ngôn ngữ của Qwen3-Embedding-8B (tháng 6/2025) là số liệu do chính nhà phát hành Qwen tự công bố trên model card, không phải bảng xếp hạng độc lập cố định
+131
+; hơn nữa điểm tổng hợp MTEB trộn nhiều tác vụ nên đội kỹ thuật bắt buộc tự kiểm thử riêng nhánh Retrieval trên câu hỏi tiếng Việt có dấu (có thể tham chiếu chuẩn học thuật VN-MTEB 2026 gồm 41 tập dữ liệu tiếng Việt được công bố tại EACL 2026)
+127
+. Nếu chọn Qwen3-Embedding, bắt buộc gắn câu instruction cho truy vấn (query) nhưng không gắn cho tài liệu (document), và chuẩn hóa lại vector sau khi cắt chiều Matryoshka; tuyệt đối không chọn các mô hình cũ như all-MiniLM-L6-v2 cho tiếng Việt
+127
+.
+Ở tầng xếp hạng lại (Reranker), kéo top 30–50 ứng viên từ RRF rồi lọc lấy 6–8 đoạn chuẩn nhất bằng BAAI/bge-reranker-v2-m3, Qwen3-Reranker hoặc mô hình chuyên biệt tiếng Việt ViRanker (xây trên nền BGE-M3 tích hợp RoPE và Blockwise Parallel Transformer, 2025)
+130
+. Nếu muốn giữ dữ liệu tại Việt Nam mà không tự vận hành GPU, dịch vụ MaaS nội địa như GreenNode hiện cung cấp sẵn API self-host BGE-M3 và Qwen3-Embedding/Reranker-8B theo chuẩn OpenAI
+130
+.
+Phân Mảnh Nguyên Tử và Kiểm Định RAGAS
+Không dùng bộ cắt độ dài cố định (fixed-token chunking) dễ xẻ đôi câu phú hay bảng luận sao. Kho tri thức phải được phân mảnh thành các Đơn vị Tri thức Nguyên tử (Atomic Knowledge Units) (ví dụ: 1 mảnh = 1 Sao × 1 Cung × Độ sáng × Trường phái; hoặc 1 Lá Tarot × Chiều Xuôi/Ngược × Lĩnh vực) gắn đủ trường metadata (system, school, entities[], source_book, chapter, embedding_model_rev) để truy vết nguồn trích dẫn đến từng quyển sách và phòng tránh lỗi trộn vector khi nâng cấp model
+4
+. Toàn bộ pipeline phải được chấm điểm trước khi phát hành bằng RAGAS qua ba chỉ số: Context Precision, Context Recall và Faithfulness (ngưỡng cảnh báo dưới 0,80 cho thấy LLM đang bịa thêm ngoài ngữ cảnh truy xuất)
+134
+, kèm bộ 30–50 câu hỏi đối nghịch (thiếu giờ sinh, ngoài kho tri thức, cố trộn trường phái) và kiểm thử thực chứng trên tập mở shunshi-ai/fate-bench (406 ca thật đã xác minh sự kiện đời người)
+134
+.
+3.3. Khung AI Agent và Kiến Trúc Phân Quyền 4 Lớp Chống Tấn Công (OWASP 2026 & MCP OAuth 2.1)
+Giữa các khung AI Agent lớn năm 2026, OpenAI Agents SDK phù hợp dựng bản mẫu nhanh nhờ cơ chế handoff gọn nhẹ nhưng thiếu lớp điều khiển đồ thị phức tạp
+138
+; Google ADK 2.0 (GA giữa 2026 cho Python, Go, TypeScript) mạnh về đa phương thức Gemini và giao thức A2A nhưng gắn chặt vào Google Cloud
+138
+; còn AutoGen đã chuyển sang chế độ bảo trì nên không phù hợp dự án mới
+138
+. LangGraph là lựa chọn kỹ thuật phù hợp nhất cho nền tảng của bạn vì mô hình hóa Agent thành đồ thị trạng thái tường minh (StateGraph), không khóa nhà cung cấp LLM, và cung cấp cơ chế lưu điểm kiểm tra bền vững trên PostgreSQL (AsyncPostgresSaver) đi kèm tạm dừng chờ duyệt (interrupt()) và gỡ lỗi tua ngược
+138
+.
+Theo OWASP Top 10 for LLM Applications 2026 (nơi LLM03: Excessive Agency vọt từ hạng 6 lên hạng 3) và OWASP Top 10 for Agentic Applications 2026 (ASI01 Agent Goal Hijack, ASI02 Tool Misuse, ASI03 Identity & Privilege Abuse, ASI06 Memory/RAG Poisoning, ASI09 Human-Agent Trust Exploitation), tấn công tiêm lệnh (prompt injection) được nhận định là khó có thể giải quyết triệt để hoàn toàn ở tầng mô hình
+144
+. Vì thế, hệ thống phải được thiết kế sao cho ngay cả khi LLM bị đánh lừa qua ô nhập liệu của người dùng, nó cũng không thể vượt qua ranh giới phân quyền
+146
+. Bảng ma trận quyền hạn theo vai trò (RBAC) dưới đây là nền tảng triển khai:
+
+
+Vai trò (Role)
+	Động cơ Xác định (Read-Only)
+	Công cụ RAG & Bộ nhớ
+	Công cụ Ghi / Thanh toán / Quản trị
+	Giới hạn Tốc độ & Ngân sách (Token/Ngày)
+	Guest (Khách ẩn danh)
+	Lập lá số cơ bản (Tử Vi, Bát Tự, Bản đồ sao, rút 1–3 lá Tarot)
+	RAG công khai cơ bản; không đọc/ghi bộ nhớ dài hạn
+	Cấm toàn bộ
+	3–5 lượt miễn phí/ngày theo IP/Fingerprint; chỉ dùng Budget LLM (Flash-Lite).
+	Free User
+	Đủ 5 hệ thống + đổi trường phái cơ bản
+	Lưu tối đa 3 hồ sơ cá nhân; RAG đầy đủ kho phổ thông
+	Ghi nhật ký Tarot/cảm xúc; cấm gọi xuất PDF VIP
+	15 lượt/ngày; đặt trần ngân sách token mỗi phiên; chặn gọi Flagship LLM.
+	VIP / Credit User
+	Full 5 hệ + So sánh Synastry/Song hệ + Dò giờ sinh
+	Bộ nhớ dài hạn xuyên phiên + RAG cổ thư chuyên sâu
+	Xuất PDF 20 trang, trừ Credit (bắt buộc qua HITL interrupt())
+	Hạn mức theo số dư Credit; mở khóa Claude Sonnet 5.6 / GPT-6.2 Sol.
+	Master / Chuyên gia
+	Full + tham số học thuật sâu (Ayanamsa, Fixed Stars, Phi Hóa)
+	Tra cứu kho nguyên bản cổ thư + hồ sơ khách được ủy quyền
+	Gửi báo cáo thẩm định, thêm ghi chú chuyên gia (audit log đầy đủ)
+	Hạn mức cao; có quyền chạy kiểm định RAGAS trên bài luận.
+	Admin / Data Steward
+	Toàn quyền cấu hình hệ thống
+	Nạp/xóa/tái lập chỉ mục RAG (không qua chat Agent công khai)
+	Quản lý giá, hoàn tiền, duyệt tài liệu (tách riêng khỏi Agent người dùng)
+	Cô lập sang ứng dụng quản trị nội bộ có MFA bắt buộc.
+	
+
+Ma trận quyền trên được cưỡng chế bằng 4 lớp bảo mật kỹ thuật độc lập với mô hình ngôn ngữ:
+Lớp 1: Identity Closure và Dynamic Tool Binding
+Tuyệt đối không để user_id, role hay credit_balance xuất hiện trong danh sách tham số Tool mà LLM tự điền
+148
+. Sau khi lớp xác thực JWT nhận diện người dùng, backend tiêm cứng danh tính vào closure của Tool lúc khởi tạo phiên đồ thị và chỉ gắn đúng các công cụ nằm trong danh sách cho phép (allowlist) của vai trò đó
+148
+. Mọi truy vấn CSDL đều phải đi qua hàm SQL tham số hóa có LIMIT cứng; tuyệt đối cấm cấp công cụ sinh SQL tự do (execute_sql) cho Agent
+148
+.
+Lớp 2: Deterministic Governance Checkpoint Node (Dưới 5 ms)
+Áp dụng mẫu thiết kế Governance Checkpoint Node trong hệ sinh thái LangGraph: chèn một node kiểm soát chính sách thuần mã lập trình (không gọi LLM, độ trễ dưới 5 ms) nằm ngay trước node thực thi Tool
+149
+. Node này xác minh quyền role với công cụ sắp gọi, đối chiếu trần chi phí/số vòng lặp phiên (chống LLM06 Unbounded Consumption), quét rò rỉ dữ liệu cá nhân nhạy cảm (PII) trước khi đi ra API ngoài, và xuất một trong bốn quyết định (ALLOW, DENY, REQUIRE_APPROVAL, REVISE) kèm mã truy vết decision_id và hàm băm tham số params_hash (SHA-256) phục vụ kiểm toán
+149
+.
+Lớp 3: Human-in-the-Loop (HITL) Bền Vững với interrupt() và PostgreSQL RLS
+Mọi tác vụ gây thay đổi trạng thái hoặc phát sinh chi phí (trừ Credit xuất PDF 20 trang, đặt lịch chuyên gia, xóa hồ sơ) phải tạm dừng bằng interrupt() của LangGraph và lưu trạng thái vào PostgreSQL qua AsyncPostgresSaver
+150
+. Bốn chi tiết kỹ thuật bắt buộc phải cài đặt đúng: (1) bật LANGGRAPH_STRICT_MSGPACK=true trên langgraph-checkpoint-postgres để ngăn lỗ hổng giải tuần tự hóa gây thực thi mã từ xa (RCE)
+143
+; (2) không đặt hành động có tác dụng phụ (trừ tiền, gửi email) trước interrupt(), vì khi tiếp tục phiên (resume), LangGraph chạy lại toàn bộ node từ đầu—mọi giao dịch phải nằm sau interrupt() kèm khóa chống trùng lặp (idempotency key)
+150
+; (3) duy trì hai bảng ứng dụng tách biệt là approval_requests (sở hữu trạng thái duyệt PENDING -> APPROVED/REJECTED -> EXECUTED kèm khóa lạc quan trả lỗi 409 nếu bấm duyệt trùng) và conversations (ánh xạ thread_id với user_id và bật PostgreSQL Row-Level Security – RLS chống đọc chéo lịch sử)
+150
+; và (4) nếu dùng middleware chặn tool wrap_tool_call, luôn viết song song bản bất đồng bộ awrap_tool_call để tránh bị bỏ qua kiểm tra khi đổi chế độ thực thi (lỗi từng ghi nhận tại LangGraph issue #10040)
+153
+.
+Lớp 4: Phân Quyền MCP OAuth 2.1 và Rào Chắn Nội Dung Huyền Học
+Khi triển khai 4 động cơ tính toán (ziwei-mcp, bazi-mcp, ephemeris-mcp, tarot-mcp) qua giao thức Streamable HTTP, áp dụng đặc tả MCP Authorization dựa trên OAuth 2.1: mỗi MCP Server đóng vai trò OAuth Resource Server công bố Protected Resource Metadata (/.well-known/oauth-protected-resource, RFC 9728), bắt buộc PKCE, kiểm tra ràng buộc đối tượng tài nguyên (resource/aud, RFC 8707) để ngăn lạm dụng token chéo dịch vụ, xác thực tham số iss (RFC 9207) và thu hẹp scope tối thiểu theo từng công cụ (mcp:ziwei:read, mcp:tarot:draw)
+154
+. Với tiến trình MCP cục bộ chạy qua stdio, cấp thông tin xác thực qua biến môi trường thay vì luồng OAuth HTTP
+155
+. Sau cùng, bọc toàn bộ đường ống bằng Guardrail nội dung 4 chặng (tham chiếu kiến trúc guardrail-rag-jev của Nhật Nguyệt
+4
+): kiểm duyệt tài liệu trước khi lập chỉ mục (chống RAG Poisoning), lọc câu hỏi đầu vào, lọc đoạn truy xuất và kiểm tra đầu ra nhằm chặn tuyệt đối 4 ranh giới đỏ gồm chẩn đoán y khoa/tiên lượng sinh tử, khuyến nghị đầu tư tài chính cụ thể, hù dọa giải hạn/mê tín dị đoan, và kích hoạt ngay hướng dẫn hỗ trợ khủng hoảng (đường dây nóng tâm lý) nếu phát hiện tín hiệu tự hại
+3
+.
+4. Chiến Lược Khai Thác Bộ Dataset Mở và Huấn Luyện AI Trên Google Colab
+4.1. Kiểm Toán Kho Dataset Mở Trọng Yếu (RAG, SFT, Đánh Giá và Hình Ảnh)
+Hệ sinh thái mã nguồn mở cuối năm 2026 cung cấp nhiều bộ dữ liệu huyền học quy mô lớn trên Hugging Face và GitHub, giúp rút ngắn đáng kể thời gian xây dựng tri thức nền. Tuy nhiên, việc trộn lẫn giấy phép dữ liệu—đặc biệt là ranh giới giữa CC BY 4.0 (được thương mại hóa có ghi nguồn) và CC BY-NC-SA 4.0 (cấm thương mại)—có thể gây rủi ro pháp lý nghiêm trọng nếu không phân loại ngay từ bước nạp dữ liệu:
+
+
+Tên Dataset / Kho nguồn
+	Hệ thống & Ngôn ngữ
+	Quy mô & Cấu trúc
+	Giấy phép & Ràng buộc
+	Cách khai thác tối ưu
+	Nhat-Nguyet (nhatnguyet/ziwei-knowledge, bazi-knowledge, bazi-readings, 22-an-chinh-tarot, 12-con-giap-hop-khac)
+	Tử Vi, Bát Tự, Tarot, Lịch VN (Tiếng Việt, Anh, Trung)
+4
+	3,6M+ lá số trích dẫn tên sách/chương cổ thư; bazi-readings ~8,71M dòng, bazi-knowledge 2,57K dòng; 33 tập dữ liệu có DOI
+4
+.
+	CC BY 4.0 (Được dùng thương mại, bắt buộc ghi nguồn)
+4
+.
+	Nguồn lõi cho Hybrid RAG tiếng Việt nhờ có sẵn bản 3 ngôn ngữ và trích dẫn nguyên điển theo từng mã quy tắc
+4
+.
+	Renhuai123/ziwei-doushu (v4.0 / v5.0 / Final v3.2)
+	Tử Vi hệ Thiên Kỷ (Tiếng Trung)
+27
+	v4.0: 675K lá số / 8,77M đoạn (56,6 GB giải nén); v5.0: 885K lá số (332 MB nén); Final v3.2: 518K lá số đủ đại hạn & 120 lưu niên (38,58 GB nén)
+27
+.
+	Dataset luận: CC BY 4.0 (Thương mại có ghi nguồn). Ghi chú bài giảng research/nishi: CC BY-NC-SA 4.0 (Cấm thương mại!)
+8
+.
+	Chỉ lấy mẫu phân tầng từ tập v4.0/v5.0 (CC BY 4.0) để dịch kiểm định sang tiếng Việt bổ sung kho tri thức/SFT; tách sạch thư mục NC
+8
+.
+	Tarotoo/tarotoo-tarot-card-meanings (+ Blacik/tarot-card-meanings-78)
+	Tarot RWS (Tiếng Anh)
+162
+	78 lá × 22 trường chuẩn hóa (Xuôi/Ngược cho tình yêu, sự nghiệp, tâm trạng, tâm linh, hành tinh, cung hoàng đạo, Yes/No)
+62
+.
+	MIT (Tự do thương mại)
+85
+.
+	Việt hóa chuẩn thuật ngữ để làm Bảng tra cứu xác định và dữ liệu lõi cho MCP Server Tarot.
+	shunshi-ai/fate-bench
+	Bát Tự / Mệnh lý (Đánh giá)
+136
+	406 lá số nhân vật thực tế gắn với các sự kiện đời người đã xác minh
+136
+.
+	CC BY 4.0 (Data) / MIT (Code)
+137
+.
+	Không đưa vào tập huấn luyện. Giữ riêng làm bộ kiểm thử đối chứng khách quan (Hold-out Benchmark) đo chất lượng suy luận.
+	Horace-Maxwell/horosa-chart-dataset & AmareshHebbar/bazi-sft
+	Bát Tự & Chiêm tinh (SFT)
+136
+	horosa: 3,5M dòng; bazi-sft: 100K dòng; bộ jyotish-llm-sft có cấu trúc gắn thẻ quy tắc (tier3_rule_matched)
+136
+.
+	Cần kiểm tra thẻ giấy phép từng tập trên Hugging Face trước khi thương mại hóa.
+	Tham khảo cấu trúc gắn thẻ dẫn chứng quy tắc (citation-tagged SFT) để thiết kế mẫu huấn luyện giảm ảo giác
+167
+.
+	barissglc/tarot, ZodiacViews/zodiac-horoscope-daily & chloeliu/horoscope-chat
+	Tarot Q&A & Cung Hoàng Đạo (Tiếng Anh)
+169
+	barissglc/tarot: 5.769 dòng (1,26 MB); zodiac-horoscope-daily: ~5.000+ mẫu instruction/input/output 12 cung
+170
+.
+	Public / điều khoản riêng của từng repo
+170
+.
+	Tham khảo khung định dạng hội thoại cho tác vụ nhỏ; không dịch thô sang tiếng Việt để tránh văn phong máy móc.
+	easterncodex/eastern-codex-chinese-shushu-reference & arvestcv/zwds-numerology-knowledge
+	Thuật ngữ Cổ học Minh–Thanh & Trung Châu phái
+173
+	Từ điển thuật ngữ Thuật số song ngữ & đồ thị tri thức Trung Châu phái
+173
+.
+	Kiểm tra thẻ giấy phép trên Hugging Face.
+	Dùng xây Từ điển đồng nghĩa BM25 và bảng ánh xạ tên sao giữa chữ Hán, tiếng Anh và tiếng Việt.
+	multimodalart/1920-raider-waite-tarot-public-domain
+	Hình ảnh 78 lá Tarot 1920
+60
+	Ảnh cổ điển kèm chú thích văn bản, huấn luyện tốt ở độ phân giải 768–1024px
+175
+.
+	Public Domain (Ấn bản 1920 hết bản quyền)
+60
+.
+	Dùng làm bộ ảnh hiển thị hợp pháp trên web hoặc làm tập nền kết hợp tranh vẽ riêng để huấn luyện Style LoRA
+60
+.
+	4.2. Phân Định Ranh Giới Giữa RAG và Fine-Tuning
+Cố gắng nhồi nhét toàn bộ cổ thư Tử Vi/Bát Tự vào trọng số mô hình bằng Fine-tuning (SFT) là sai lầm kỹ thuật tốn kém và khó bảo trì. Trong hệ thống chuyên ngành, Hybrid RAG đảm nhiệm toàn bộ tri thức sự kiện và dẫn chứng (câu phú cổ thư, bảng nghĩa 78 lá bài, 5 phép thủ Dụng Thần, dị biệt trường phái)—cho phép cập nhật tri thức trong vài giây mà không cần huấn luyện lại và giữ chỉ số Faithfulness ≥ 0,80
+134
+.
+Ngược lại, Fine-Tuning trên Google Colab chỉ nên tập trung vào ba mục tiêu có tỷ suất sinh lời cao nhất: (1) Tinh chỉnh mô hình Embedding (BGE-M3 LoRA) trên các cặp câu hỏi đời thường của người Việt ↔ đoạn cổ thư chuyên ngành (ví dụ "số em có dễ muộn chồng không?" ↔ "Cung Phu Thê hội Cô Thần, Quả Tú, Vũ Khúc độc thủ gặp Tuần Triệt"), giúp tăng đáng kể Recall@10 và MRR@10 với chi phí $0
+127
+; (2) Tinh chỉnh LLM (SFT + DPO trên Qwen3-8B/14B hoặc Gemma 3 12B) để định hình giọng văn huyền học điềm đạm, loại bỏ kiểu liệt kê sáo rỗng, tuân thủ nghiêm ngặt cấu trúc JSON/Markdown và chuẩn bị sẵn phương án tự host khi lưu lượng vượt điểm hòa vốn; và (3) Tinh chỉnh Image LoRA để sản xuất bộ bài Tarot và tranh minh họa mang bản sắc thị giác độc quyền.
+4.3. Quy Trình Huấn Luyện Thực Chiến Trên Google Colab (Cập Nhật 12/2026)
+Tính đến tháng 12/2026, Google Colab tính phí tài nguyên theo Compute Units (CU) có hạn sử dụng 90 ngày
+180
+. Gói Colab Free cấp GPU Tesla T4 (15 GB VRAM, thực dụng ~14,74 GB) giới hạn tối đa 12 giờ/phiên, tự ngắt khi nhàn rỗi (~90 phút) hoặc khi đóng trình duyệt
+180
+. Các gói trả phí gồm Pay As You Go / Colab Pro ($9,99 cho 100 CU tại Mỹ; có thể lên tới ~$11,79 tùy quốc gia và thuế), Google AI Pro ($19,99/tháng kèm sẵn 200 CU và quyền lợi ngang Colab Pro), và Colab Pro+ ($49,99/tháng, 600 CU, mở khóa chạy nền 24 giờ và đặc quyền truy cập GPU H100/G4 từ tháng 8/2026)
+180
+.
+Google không công bố biểu mức tiêu thụ CU/giờ cố định và có thể điều chỉnh linh hoạt theo nhu cầu thực tế (số liệu cộng đồng theo dõi tháng 7/2026 so với cuối tháng 10/2026 cho thấy tốc độ tiêu thụ trên A100 80GB từng tăng từ ~6,77 lên ~8,88 CU/giờ)
+181
+. Tuy nhiên, phép đo thực nghiệm cho thấy một nguyên lý tối ưu ngân sách rất rõ: GPU mạnh hơn (như A100 40GB) thường tốn ít tổng Compute Units hơn cho cùng một tác vụ huấn luyện so với L4 hay T4 nhờ rút ngắn thời gian chạy đi 3–4 lần
+15
+.
+  
+
+Ba quy trình huấn luyện trọng tâm trên Google Colab được tiêu chuẩn hóa như sau:
+Pipeline 1: Fine-Tuning LLM Tiếng Việt Chuyên Ngành (Qwen3-8B/14B hoặc Gemma 3 12B)
+1. Tuyển chọn dữ liệu SFT và DPO chất lượng vàng: Tổng hợp có kiểm soát 3.000–5.000 mẫu hội thoại ChatML (dùng Claude Sonnet 5.6 kết hợp RAG cổ thư Nhat-Nguyet tạo bản nháp, sau đó chuyên gia biên tập chuẩn văn phong và loại bỏ nhận định thiếu căn cứ), bổ sung 1.500 cặp DPO (chosen vs rejected) để định hướng giọng văn điềm tĩnh, không hù dọa và từ chối các câu hỏi y tế/đầu tư vượt giới hạn
+2. 3
+3. .
+4. Cấu hình Unsloth QLoRA 4-bit kết hợp TRL SFTTrainer: Thư viện Unsloth (75.500+ sao GitHub năm 2026) được nhà phát triển và các tài liệu kỹ thuật cộng đồng ghi nhận đạt tốc độ nhanh hơn 2–5× và tiết kiệm 60–80% VRAM so với FlashAttention-2 chuẩn trên cấu hình 1 GPU, cho phép chạy Qwen3-14B ngay trên T4 15 GB miễn phí hoặc tối ưu tốc độ trên A100 40 GB; riêng với họ Gemma 3, Unsloth đã xử lý lỗi tràn số float16 (NaN/Inf) trên GPU T4
+5. 185
+6. . Thiết lập tiêu chuẩn: load_in_4bit=True (NF4), LoRA r=16, lora_alpha=32, lora_dropout=0, áp dụng đủ 7 module (q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj), use_gradient_checkpointing="unsloth", learning_rate=2e-4 (cosine), num_train_epochs=3, per_device_train_batch_size=2, gradient_accumulation_steps=4
+7. 189
+8. .
+9. Kỷ luật vận hành Colab và đóng gói mô hình: Mount Google Drive ngay cell đầu, lưu checkpoint định kỳ vào Drive (save_strategy="steps", save_steps=100, save_total_limit=3) để sẵn sàng phục hồi (resume_from_checkpoint=True) khi phiên bị ngắt
+10. 183
+11. . Viết và gỡ lỗi code trên CPU/T4 trước khi chuyển sang A100; tắt High RAM nếu không thiết yếu (đo đạc tháng 7/2026 cho thấy bật High RAM trên T4 tăng ~19% mức tiêu thụ CU/giờ); và đặt lệnh from google.colab import runtime; runtime.unassign() ở cell cuối để ngắt phiên tự động ngay khi hoàn tất
+12. 181
+13. . Kết thúc bằng việc đẩy adapter LoRA lên Hugging Face, lượng tử hóa GGUF (q4_k_m / q5_k_m) khi thử nghiệm cục bộ qua Ollama, hoặc merge 16-bit/AWQ khi triển khai sản xuất trên vLLM
+14. 178
+15. .
+Pipeline 2: Fine-Tuning Embedding Tiếng Việt (BAAI/bge-m3)
+Tác vụ này chạy hoàn toàn miễn phí trên Colab Free T4 nhờ tích hợp FastSentenceTransformer của Unsloth (unsloth/bge-m3), chỉ chiếm đỉnh khoảng 2,85 GB VRAM
+178
+. Chuẩn bị khoảng 10.000 bộ ba (Anchor: truy vấn người dùng tiếng Việt, Positive: đoạn cổ thư khớp, Hard Negative: đoạn dễ nhầm cùng bộ sao/khác trường phái) trích từ nhật ký truy vấn thực tế
+127
+. Huấn luyện với hàm mất mát MultipleNegativesRankingLoss (hoặc CachedMultipleNegativesRankingLoss để mở rộng batch ảo mà không tràn VRAM) cùng LoRA r=32, lora_alpha=64 trong chưa đầy 1 giờ; chỉ tái lập chỉ mục kho PostgreSQL sau khi xác nhận chỉ số MRR@10 và NDCG@10 vượt rõ rệt bản gốc trên tập đánh giá
+15
+.
+Pipeline 3: Fine-Tuning Image LoRA Vẽ Bộ Bài Tarot Độc Quyền (Sạch Bản Quyền Thương Mại)
+Một bẫy bản quyền rất dễ vướng vào năm 2026 là huấn luyện LoRA trên FLUX.1 [dev], FLUX.2 [dev] hoặc FLUX.2 [klein] 9B: cả ba đều mang giấy phép trọng số Phi Thương Mại (Non-Commercial License)—dù điều khoản cho phép sử dụng thương mại ảnh đầu ra đã tạo, bạn không được dùng trọng số của chúng để chạy dịch vụ tạo ảnh thu phí hoặc bán LoRA nếu không mua giấy phép riêng từ Black Forest Labs
+9
+. Để sở hữu quyền thương mại sạch 100%, hãy chọn mô hình nền Apache-2.0 (FLUX.2 [klein] 4B hoặc FLUX.1 [schnell]) hoặc OpenRAIL++ (SDXL 1.0)
+9
+. Phối hợp tập ảnh Public Domain (multimodalart/1920-raider-waite-tarot-public-domain) cùng 20–40 tranh minh họa bản quyền riêng kèm tệp chú thích .txt có từ kích hoạt, huấn luyện qua ai-toolkit hoặc kohya_ss (có pre-compute latent và text embeddings) trên Colab Pro L4 (22,5 GB VRAM) khoảng 1.200–1.500 bước (~2,5 giờ, ước tính ~$0,44)
+9
+, rồi kết xuất tĩnh toàn bộ 78 lá bài lưu trên CDN để loại bỏ chi phí sinh ảnh khi vận hành.
+5. Tuân Thủ Pháp Lý Việt Nam (2026–2027), Thanh Toán – Quảng Cáo và Lộ Trình 24 Tuần
+5.1. Hành Lang Pháp Lý Mới Tại Việt Nam Có Hiệu Lực Năm 2026
+Các hệ thống AI và ứng dụng xử lý dữ liệu người dùng tại Việt Nam từ năm 2026 chịu sự quản lý trực tiếp của hai đạo luật nền tảng mới với khung xử phạt hành chính nghiêm khắc, đòi hỏi tích hợp nguyên tắc Compliance by Design ngay từ kiến trúc cơ sở dữ liệu và giao diện.
+5.1.1. Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP và Nghị định 330/2026/NĐ-CP
+Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026, thay thế Nghị định 13/2023/NĐ-CP), Nghị định hướng dẫn 356/2025/NĐ-CP (hiệu lực 01/01/2026) và Nghị định xử phạt 330/2026/NĐ-CP (hiệu lực 19/08/2026) đặt ra chuẩn tuân thủ rất chặt cho các ứng dụng huyền học
+10
+. Trên web của bạn, họ tên, ngày tháng năm sinh, giới tính và nơi sinh là dữ liệu cá nhân cơ bản, còn các chia sẻ đời tư về sức khỏe, quan hệ cá nhân, tín ngưỡng hoặc dữ liệu định vị nhập vào khung chat là dữ liệu cá nhân nhạy cảm
+10
+. Đặc biệt, theo Khoản 2 Điều 10 Nghị định 356/2025/NĐ-CP, ngay cả kết quả suy luận do AI tạo ra nếu có thể xác định hoặc giúp xác định một cá nhân cụ thể cũng bắt buộc được bảo vệ như dữ liệu cá nhân
+202
+.
+Để tránh khung phạt tiền 30–50 triệu VNĐ (xử lý không có đồng ý hợp lệ, tạo ô mặc định đồng ý, không tách riêng mục đích đồng ý, không lưu nhật ký chứng minh sự đồng ý, không thông báo khi xử lý dữ liệu nhạy cảm) và 50–70 triệu VNĐ (cố ý tiếp tục xử lý sau khi người dùng rút đồng ý hoặc coi sự im lặng là đồng ý) theo Nghị định 330/2026/NĐ-CP
+11
+, website phải thiết kế bảng xin đồng ý tách mục đích không đánh dấu sẵn, ghi Consent Audit Log, tích hợp quy trình xác minh độ tuổi với trẻ em, bổ sung nút "Ẩn danh / Xóa vĩnh viễn hồ sơ nhận dạng" (kể cả lịch sử hành vi), thực hiện đánh giá tuân thủ AI định kỳ 01 năm/lần và phản hồi yêu cầu bảo vệ dữ liệu trong 02 ngày làm việc
+10
+.
+Đối với rủi ro chuyển dữ liệu xuyên biên giới—nơi hành vi vi phạm nghiêm trọng gây mất/lộ dữ liệu từ 10.000 công dân Việt Nam trở lên có thể bị phạt tới 5% doanh thu năm liền trước (hoặc tối đa 3 tỷ VNĐ nếu không có doanh thu năm trước)
+204
+—cần kết hợp hai lớp bảo vệ: hoàn thiện hồ sơ Đánh giá tác động xử lý dữ liệu (DPIA) và hồ sơ chuyển dữ liệu xuyên biên giới theo mẫu Nghị định 356/2025/NĐ-CP
+10
+, đồng thời lập lớp Middleware ẩn danh hóa PII để gỡ toàn bộ họ tên, email, số điện thoại và địa chỉ chi tiết trước khi gửi cấu trúc tọa độ sao/lá bài sang API LLM nước ngoài. Tuyệt đối không dùng gói API Free Tier (như Google AI Studio Free Tier) cho dữ liệu thực của người dùng vì nhà cung cấp sử dụng nội dung miễn phí để huấn luyện cải thiện sản phẩm
+109
+.
+5.1.2. Luật Trí tuệ Nhân tạo 134/2025/QH15 và Nghị định 142/2026/NĐ-CP
+Luật Trí tuệ nhân tạo số 134/2025/QH15 (thông qua 10/12/2025, hiệu lực 01/03/2026—đồng thời bãi bỏ Chương IV và các điều khoản AI trước đó của Luật Công nghiệp công nghệ số 71/2025/QH15) cùng Nghị định hướng dẫn 142/2026/NĐ-CP (hiệu lực 01/05/2026) quy định chặt nghĩa vụ minh bạch cho ứng dụng AI
+12
+. Theo Điều 18 Nghị định 142/2026/NĐ-CP, nhãn thông báo nội dung do AI tạo ra phải xuất hiện trước hoặc ngay tại thời điểm người dùng tiếp cận nội dung (dòng chữ nhỏ ở chân trang là không hợp lệ), và mọi tệp hình ảnh, âm thanh hay video do AI tạo phải mang dấu đánh dấu máy đọc được không bị tẩy xóa
+12
+. Cần lưu ý rằng việc sử dụng API của hãng lớn không chuyển giao nghĩa vụ pháp lý sang hãng đó: khi đóng gói phát hành dưới thương hiệu ứng dụng của mình, bạn là chủ thể chịu trách nhiệm giải trình và phải ký thỏa thuận kỹ thuật phù hợp với nhà cung cấp mô hình (Điều 16 Nghị định 142/2026/NĐ-CP), đồng thời nghiêm cấm mọi hành vi dùng AI thao túng nhận thức hay gây tổn hại nhóm người dễ bị tổn thương
+12
+.
+5.2. Rủi Ro Cổng Thanh Toán và Chính Sách Quảng Cáo (Việt Nam & Quốc Tế)
+Ở thị trường quốc tế, Visa xếp dịch vụ bói toán, chiêm tinh, thần bí và Tarot vào mã ngành MCC 7996 (Amusement Parks, Circuses, Carnivals, and Fortune Tellers)
+210
+. Dù bảng ngành nghề hạn chế cập nhật tháng 9/2026 của Stripe chỉ ghi đích danh cấm "Psychic services and fortune tellers" tại Nhật Bản, Mexico và Thái Lan, Stripe vẫn duyệt thủ công từng tài khoản và trên thực tế thường khóa nhiều tài khoản Tarot/tâm linh do tỷ lệ khiếu nại hoàn tiền (chargeback) cao
+210
+. Square cấm "occult materials and services", còn PayPal (thỏa thuận phương thức thanh toán thay thế cập nhật tháng 7/2026) cấm dịch vụ bói toán, chiêm tinh và Tarot
+210
+.
+Tại thị trường Việt Nam, chưa có tài liệu chính sách công khai chi tiết nào trong phạm vi khảo sát xác định rõ danh mục duyệt hay cấm của VNPay, MoMo, ZaloPay, PayOS hay SePay đối với riêng phân khúc Tử Vi/Tarot AI. Vì vậy, nhóm sáng lập cần làm việc trực tiếp với bộ phận Kiểm soát Rủi ro (Risk/Compliance) của đơn vị cung cấp cổng thanh toán trước khi ký hợp đồng. Kinh nghiệm thực tế từ các sản phẩm vận hành ổn định trong nước (như Xem-Tuvi.com) cho thấy cách tiếp cận an toàn là định vị sản phẩm là Phần mềm tra cứu lịch pháp, văn hóa cổ học và công cụ tự chiêm nghiệm cá nhân (Self-Reflection SaaS), kết hợp chuyển khoản ngân hàng VietQR đối soát tự động theo mô hình mua lẻ từng lượt hoặc gói Credit không tự động gia hạn nhằm loại bỏ tranh chấp chargeback
+3
+.
+Về tăng trưởng người dùng, Google Ads và Meta Ads xếp tâm linh/tín ngưỡng vào danh mục nhạy cảm—cấm dùng tệp đối tượng tùy chỉnh do nhà quảng cáo tải lên (advertiser-curated audiences) cho quảng cáo cá nhân hóa, cấm nhắm người dưới 18 tuổi, và áp dụng chính sách chống trình bày sai lệch (misrepresentation) rất gắt đối với các lời hứa dự báo tương lai hay cải vận
+214
+. Tại Việt Nam, cơ quan chức năng cũng tăng cường chấn chỉnh hoạt động lợi dụng bói toán, tử vi, phong thủy trục lợi mê tín dị đoan trên mạng xã hội
+217
+. Do đó, chiến lược tăng trưởng bền vững nhất là kết hợp SEO tri thức học thuật miễn phí (lập lá số chuẩn, Cung Hoàng Đạo hằng ngày, từ điển sao & lá bài) với vòng lặp lan truyền tự nhiên qua thẻ chia sẻ kết quả ẩn danh và tính năng so sánh tương hợp bạn bè
+50
+.
+5.3. Lộ Trình Nghiên Cứu và Triển Khai Toàn Diện (24 Tuần — 5 Giai Đoạn)
+Giai đoạn
+	Thời lượng
+	Mục tiêu Nghiên cứu & Kỹ thuật trọng tâm
+	Sản phẩm Bàn giao (Deliverables)
+	Tiêu chí Nghiệm thu (KPIs / Gates)
+	Giai đoạn 1: Khóa Tri Thức & Động Cơ Xác Định
+	Tuần 1–5
+	Kiểm định chéo quy tắc 5 bộ môn; tích hợp Nhat-Nguyet (Tử Vi VN UTC+7), tyme4ts (Bát Tự + Giờ Mặt Trời Thực), Moira hoặc French Ephemeris (Bản đồ sao sạch AGPL), Tarotoo (Tarot MIT); đóng gói thành 4 MCP Server chuẩn OAuth 2.1.
+	Core Engine API + 4 MCP Server + Bộ 500+ ca kiểm thử biên (tháng nhuận, giờ Tý, vĩ độ cực >66,56°, Lập Xuân sát phút).
+	100% khớp lịch thiên văn NASA/IMCCE & các trang đối chứng uy tín; 0 thư viện AGPL-3.0 chưa cấp phép trong chuỗi phụ thuộc.
+	Giai đoạn 2: Giao Diện Đa Theme & Biểu Đồ Tương Tác
+	Tuần 6–10
+	Triển khai Next.js App Router + Tailwind CSS v4 (@theme inline), 3 theme động (eastern-paper/ink, celestial-indigo, velvet-mystique), View Transitions API, đồ họa lá số Tử Vi 12 cung, bảng Tứ Trụ, vòng tròn sao AstroChart SVG và bàn trải bài Tarot.
+	Web App MVP miễn phí 100% tính năng lập lá số, phễu Cung Hoàng Đạo, chuyển trường phái, ẩn danh xuất ảnh PNG, tự host phông chữ tiếng Việt.
+	0 FOUC khi tải trang SSR; đạt WCAG AA/AAA toàn bộ token; điểm Lighthouse Performance ≥ 90; hiển thị trọn vẹn 146/146 dấu tiếng Việt.
+	Giai đoạn 3: Hybrid RAG & AI Agent Phân Quyền
+	Tuần 11–16
+	Làm sạch & phân mảnh nguyên tử dữ liệu Nhat-Nguyet + Tarotoo + cổ thư chọn lọc (tách sạch dữ liệu NC); triển khai PostgreSQL (pgvector + ParadeDB BM25 + RRF) với BGE-M3 & bge-reranker-v2-m3; xây LangGraph Orchestrator + 4 lớp RBAC + HITL interrupt() + Hybrid LLM Router + Guardrails 4 chặng.
+	Trợ lý AI Agent đa hệ thống, báo cáo luận giải VIP (HTML + PDF 20 trang), hệ thống Credit + VietQR, bộ đánh giá tự động RAGAS.
+	RAGAS Faithfulness ≥ 0,85; độ trễ chốt RBAC < 5 ms; vượt qua 100% kịch bản Red-Teaming Prompt Injection & đọc chéo user_id; chi phí trung bình < 150 VNĐ/lượt.
+	Giai đoạn 4: Huấn Luyện Tối Ưu Trên Google Colab
+	Tuần 17–20
+	Thu thập log truy vấn ẩn danh (có đồng ý hợp lệ) xây tập hard-negative; fine-tune BGE-M3 LoRA trên Colab Free T4; fine-tune Image LoRA Tarot trên FLUX.2 [klein] 4B (Apache-2.0) ở Colab Pro L4; thử nghiệm SFT/DPO Qwen3-14B trên A100 40 GB đối chứng với Claude Sonnet 5.6.
+	Trọng số BGE-M3-Metaphysics-VN, bộ 78 lá bài Tarot độc quyền lưu tĩnh trên CDN, báo cáo đánh giá đối chứng Qwen3-14B-SFT trên fate-bench.
+	Embedding fine-tuned cải thiện MRR@10 tối thiểu +5% trên truy vấn Hán–Việt; mô hình sinh văn phong tự nhiên đạt tỷ lệ hài lòng thử nghiệm ≥ 85%.
+	Giai đoạn 5: Kiểm Toán Pháp Lý 2026 & Ra Mắt
+	Tuần 21–24
+	Hoàn thiện Consent tách mục đích + Consent Audit Log + nút xóa dữ liệu 1-click (Luật 91/2025 & NĐ 356/2025); gắn nhãn AI ngay trước nội dung & watermark máy đọc được (Luật 134/2025 & NĐ 142/2026); lập DPIA & hồ sơ chuyển dữ liệu xuyên biên giới; mở rộng Dò giờ sinh & So sánh tương hợp bạn bè.
+	Bản phát hành Production v1.0, bộ hồ sơ tuân thủ DPIA, quy trình kiểm toán định kỳ 12 tháng.
+	Vượt qua 100% danh mục kiểm tra Nghị định 330/2026/NĐ-CP & Nghị định 142/2026/NĐ-CP; tỷ lệ lỗi hệ thống < 0,5%; sẵn sàng mở rộng thương mại.
+	Nguồn trích dẫn
+1. ziwei-doushu · GitHub Topics, https://github.com/topics/ziwei-doushu
+2. GitHub - g-battaglia/kerykeion: Python library for astrological, https://github.com/g-battaglia/kerykeion
+3. Xem-Tuvi.com: Xem Tử Vi, Lập Lá Số Tử Vi Online Miễn Phí 2027, https://xem-tuvi.com/
+4. Nhat Nguyet - GitHub, https://github.com/Nhat-Nguyet
+5. iztro/README-en_US.md at main · SylarLong/iztro - GitHub, https://github.com/SylarLong/iztro/blob/master/README-en_US.md
+6. Swiss Ephemeris Explained: AGPL, CHF 700 License, Accuracy, https://roxyapi.com/blogs/swiss-ephemeris-explained-developers
+7. Swiss Ephemeris vs Open Ephemeris, https://openephemeris.com/vs/swiss-ephemeris
+8. ziwei-doushu/README.en.md at main - GitHub, https://github.com/Renhuai123/ziwei-doushu/blob/main/README.en.md
+9. LoRA Training for FLUX and SDXL on a Cloud GPU - DeployGPU, https://deploygpu.ai/guides/train-lora-image-models
+10. Luật Bảo vệ dữ liệu cá nhân mới nhất và văn bản hướng dẫn, https://luatvietnam.vn/linh-vuc-khac/luat-bao-ve-du-lieu-ca-nhan-moi-nhat-va-van-ban-huong-dan-883-106497-article.html
+11. Nghị định 330/2026/NĐ-CP về xử phạt vi phạm hành chính trong, https://xaydungchinhsach.chinhphu.vn/nghi-dinh-330-2026-nd-cp-ve-xu-phat-vi-pham-hanh-chinh-trong-linh-vuc-an-ninh-mang-119260824172446407.htm
+12. Luật Trí tuệ nhân tạo 134/2025/QH15: hiệu lực, 4 vai, rủi ro, https://bigocoding.com/bai-viet/luat-tri-tue-nhan-tao/
+13. Font chữ đám cưới, thiệp cưới đẹp có tiếng Việt - ColorME, https://colorme.vn/blog/font-chu-dam-cuoi-thiep-cuoi-dep-co-tieng-viet
+14. Fonts and text colour — pick, check, install — design-ai-kit docs, https://sparklabx.com/projects/design-ai-kit/docs/fonts/
+15. unknown_url
+16. Phương pháp an lá số và nguồn sách - Huyền Cơ, https://huyenco.vn/phuong-phap
+17. Cách phân biệt lá số tử vi Nam phái và Bắc phái - Thiên Tuệ, https://thientue.vn/phan-biet-tu-vi-nam-phai-va-bac-phai.html
+18. Hai Lối Dùng Tứ Hóa Của Nam Phái Và Bắc Phái - Thầy Ưng Khiêm, https://thayungkhiem.vn/tu-hoa-nam-bac-phai
+19. Sơ Lược Về Các Trường Phái Tử Vi | PDF - Scribd, https://www.scribd.com/document/932435265/S%C6%A1-L%C6%B0%E1%BB%A3c-V%E1%BB%81-Cac-Tr%C6%B0%E1%BB%9Dng-Phai-T%E1%BB%AD-Vi
+20. Lập lá số Tử Vi online miễn phí - 3 phái an sao - mật phước tự, https://matphuoctu.com/tu-vi-mat-phuoc-tu/
+21. Tứ Hóa Nam Bắc Phái là gì - Thầy Ưng Khiêm, https://thayungkhiem.vn/tu-dien/tu-hoa-nam-bac-phai
+22. Các bước tìm hiểu Tứ Hóa Phái - lyso.vn, https://lyso.vn/xem-tu-vi/cac-buoc-tim-hieu-tu-hoa-phai-t93927/
+23. Bắc Phái Hà Lạc Tử Vi Đẩu Số: Tung Hoành Lục - Tài Liệu Học Tập, https://www.studocu.vn/vn/document/international-university-vnu-hcm/mathematics-for-economics-and-business/bac-phai-ha-lac-tu-vi-dau-so-tung-hoanh-luc-tai-lieu-hoc-tap/149640943
+24. Các Trường Phái Tử Vi Đẩu Số - Thầy Ưng Khiêm, https://thayungkhiem.vn/cac-truong-phai-tu-vi
+25. Trung Châu Tử Vi Đẩu Số - Tứ Hóa Phái (Bộ 2 Tập) - VLC, https://www.huyenhocvietnam.vn/nd/9819/trung-chau-tu-vi-dau-so-tu-hoa-phai-bo-2-tap.html
+26. Bảng an Tứ Hóa - Lý số Việt Nam - lyso.vn, https://lyso.vn/tu-vi/bang-an-tu-hoa-t33230/
+27. Renhuai123/ziwei-doushu: 紫微斗数开源排盘引擎— 基于倪海厦《天, https://github.com/Renhuai123/ziwei-doushu
+28. ziwei‑doushu：完整开源紫微斗数排盘与海量解读数据集, https://deepseek.club/topic/5574
+29. GitHub - Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology, https://github.com/Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology
+30. Tự học tử vi đẩu số bài 10: An các sao hàng can - Tứ hóa tuổi Giáp, https://tuvisaigon.vn/tu-hoc-tu-vi-dau-bai-10-cac-sao-hang-can.html
+31. Hỏi và Đáp- Blog tử vi Bửu Đình - Rong chơi cùng thời đại, http://rongchoicungthoidai.blogspot.com/2012/12/hoi-va-ap-blog-tu-vi-buu-inh.html
+32. Tứ hóa Khoa quyền lộc kỵ - Tử Vi Cổ Học, https://tuvi.cohoc.net/tu-hoa-khoa-quyen-loc-ky-nid-24154.html
+33. An sao Trung Châu Lý Số, https://tuvibacphai.com/tuvi/
+34. Bài viết về Tứ Hóa - Bửu Đình - Blogger, https://tuviungdung.blogspot.com/2009/03/bai-viet-ve-tu-hoa.html
+35. Bảng an Tứ Hóa chuẩn theo các môn phái - Tử Vi Cổ Học, https://tuvi.cohoc.net/bang-an-tu-hoa-chuan-theo-cac-mon-phai-nid-413.html
+36. Bảng Tứ Hóa 10 Thiên Can Chuẩn Nam Phái: Hóa Lộc, Hóa Quyền, https://thienbantuvi.io.vn/tu-vi/phu-tinh-tu-hoa-loc-quyen-khoa-ky
+37. 紫微斗数排盘MCP by niannianjiu - Glama, https://glama.ai/mcp/servers/niannianjiu/ziwei-work-mcp
+38. How we calculate · Daovian, https://www.daovian.com/method
+39. Lập Lá Số Bát Tự (Tứ Trụ) Miễn Phí | Dụng Thần, Cách Cục, Đại Vận, https://chiemtinhlaso.com/lap-la-so-bat-tu/
+40. BaZi Methodology — Calculation Conventions - Day Pillar, https://daypillar.com/methodology
+41. How to Calculate BaZi by Hand: Four Pillars Formulas, https://www.ba-zi.ai/en/blog/bazi-chart-calculation
+42. Lập lá số Bát Tự Tứ Trụ - Tra cứu vận mệnh, tình duyên 2026 - TuVi.vn, https://tuvi.vn/lap-la-so-bat-tu-tu-tru
+43. BaZi Chart Method & Wedding Date Rules - BaZi Days, https://bazidays.com/methodology/
+44. BaZi Calculator - True Solar Time & Free AI Reading - FateMaster, https://www.fatemaster.ai/en/workspace/bazi-calculate
+45. Free BaZi Calculator: Four Pillars & Solar Time - Multifate, https://multifate.com/tools/bazi
+46. I Open-Sourced a Chinese Astrology Engine and Wired It Into Every, https://dev.to/shunshi_peter/i-open-sourced-a-chinese-astrology-engine-and-wired-it-into-every-ai-coding-tool-e9
+47. Lập lá số Bát Tự, xem dụng thần và đại vận | Sim Kinh Dịch, https://simkinhdich.com/phan-tich-bat-tu
+48. Dụng Thần Là Gì? Hỷ Thần, Kỵ Thần Trong Bát Tự - Thầy Ưng Khiêm, https://thayungkhiem.vn/dung-than-la-gi
+49. Destiny Calculation - M07 · BaZi and Zi Wei Dou Shu - Taolify, https://taolify.com/course/destiny-calculation/
+50. Best Astrology Birth Chart Calculators: 7 Platforms Compared, https://www.gigwise.com/best-birth-chart-calculators-in-2026-7-platforms-compared/
+51. Placidus vs Whole Sign: 3.6 Million US Birth Times Tested - ZodiScope, https://www.zodiscope.io/journal/placidus-vs-whole-sign
+52. Bảng giá - AstroCartography, https://astrocartography.app/vi/pricing
+53. Aspects in Astrology: The Five Major Configurations, https://theastrologypodcast.com/2021/10/16/aspects-in-astrology-the-five-major-configurations/
+54. Astrological aspect - Wikipedia, https://en.wikipedia.org/wiki/Astrological_aspect
+55. SUBReddit RULES and HOW TO MAKE CHARTS SO YOUR POSTS, https://www.reddit.com/r/astrologyreadings/comments/1o7fr3y/subreddit_rules_and_how_to_make_charts_so_your/
+56. ตารางสมผุสดวงกำเนิดคืออะไร? วิธีอ่านสัญลักษณ์ ธาตุ โมดาลิตี้ และเรือนแบบ, https://www.lemon8-app.com/discover/%E0%B9%80%E0%B8%AA%E0%B9%89%E0%B8%99%E0%B9%82%E0%B8%AB%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%B2%E0%B8%AA%E0%B8%95%E0%B8%A3%E0%B9%8C%E0%B9%81%E0%B8%9C%E0%B8%99%E0%B8%97%E0%B8%B5%E0%B9%88?region=th
+57. Whole Sign vs Placidus: Which House System Is Most Accurate?, https://www.shymea.com/compare/whole-sign-vs-placidus/
+58. HOW TO MAKE CHARTS SO YOUR POSTS DON'T GET REMOVED, https://www.reddit.com/r/AskAstrologers/comments/1jxhyqw/how_to_make_charts_so_your_posts_dont_get_removed/
+59. Placidus vs Whole Sign Houses: Which System Should You Use?, https://astrotutor.academy/guides/placidus-vs-whole-sign-houses
+60. multimodalart/1920-raider-waite-tarot-public-domain - Hugging Face, https://huggingface.co/datasets/multimodalart/1920-raider-waite-tarot-public-domain
+61. https://huggingface.co/datasets/StarTarotOnline/tarot-rws-historical-meanings/resolve/main/cards.csv?download=true
+62. MCP server exposing the Tarotoo tarot card meanings ... - GitHub, https://github.com/Tarotoo-com/tarotoo-mcp-server
+63. Complete Guide to Tarot Card Meanings: All 78 Cards Explained, https://roxyapi.com/blogs/complete-guide-tarot-card-meanings
+64. Tarot Card Meanings: 78-Card List, Yes/No Labels | PullTarot, https://www.pulltarot.com/tarot-card-meanings
+65. How to Read Tarot Cards: Beginner's Guide - Thalira, https://thalira.com/blogs/quantum-codex/how-to-read-tarot-cards-guide
+66. Free Tarot Card Reading Online with Astrology | Wishastro, https://wishastro.com/tools/tarot-reading
+67. Is Swiss Ephemeris's AGPL License a Problem for Your Astrology, https://vedika.io/blog/swiss-ephemeris-agpl-license-astrology-saas
+68. GitHub - SylarLong/iztro: 支持多语言轻量级获取紫微斗数排盘信息的, https://github.com/sylarlong/iztro
+69. Nguồn tư liệu và giấy phép sử dụng | Canchi, https://canchi.vn/giay-phep-nguon-du-lieu
+70. Ziwei Doushu: Open source Zi Wei Dou Shu engine and 675K-chart, https://www.opensourcealternatives.to/item/ziwei-doushu
+71. doanguyen/lasotuvi: Phần mềm an sao tử vi mã nguồn mở - GitHub, https://github.com/doanguyen/lasotuvi
+72. An sao tử vi · Issue #5 · doanguyen/lasotuvi - GitHub, https://github.com/doanguyen/lasotuvi/issues/5
+73. 6tail/tyme4py: Tyme是一个非常强大的日历工具库，可以看 ... - GitHub, https://github.com/6tail/tyme4py
+74. 6tail/tyme4ts: Tyme是一个非常强大的日历工具库，可以看作 ... - GitHub, https://github.com/6tail/tyme4ts
+75. GitHub - theriftlab/immanuel-python: Quickly produce both human, https://github.com/theriftlab/immanuel-python
+76. A modern, type-safe TypeScript wrapper for the Swiss Ephemeris, https://github.com/swisseph-js/swisseph
+77. astrorigin/pyswisseph: Python extension to the Swiss Ephemeris, https://github.com/astrorigin/pyswisseph
+78. Giacomo Battaglia g-battaglia - GitHub, https://github.com/g-battaglia
+79. 7 Best Ephemeris Libraries for Developers in 2026 (Python, Rust, https://www.freeastroapi.com/guide/best-ephemeris-libraries-2026
+80. The Python Alternative to the Swiss Ephemeris - Moira, https://moira-astro.com/swiss-ephemeris-alternative
+81. flatangle/flatlib: Python library for Traditional Astrology - GitHub, https://github.com/flatangle/flatlib
+82. AstroDraw - GitHub, https://github.com/AstroDraw
+83. GitHub - zendesignlabs/starchart: A writing lab for astrologers, https://github.com/zendesignlabs/starchart
+84. Tarotoo - GitHub, https://github.com/Tarotoo-com
+85. Open Data & Developer Resources - Tarotoo, https://tarotoo.com/open-data
+86. Best Astrology Apps In USA To Explore: Complete List - 75way, https://75way.com/blog/best-astrology-apps-in-usa
+87. Astro Application | PDF | Mobile App | Artificial Intelligence - Scribd, https://www.scribd.com/document/1073271475/Astro-Application
+88. Lá số tử vi - Luận giải, tư vấn tử vi trực tuyến - lyso.vn, https://lyso.vn/lasotuvi.php
+89. Stars · looking up · astronomy and astrophysics - The Book of 42, https://www.thebookof42.com/stars
+90. Digital Tarot & Astrology Workbook - Labyrinthos, https://labyrinthos.co/products/digital-tarot-and-astrology-workbook
+91. How much does The Collective cost? Are there monthly and annual, https://support.biddytarot.com/hc/en-us/articles/13184224437135-How-much-does-The-Collective-cost-Are-there-monthly-and-annual-plans
+92. Best Free Astrology Resources Online in 2026: Full List2026, https://www.mysticmag.com/psychic-reading/free-online-astrology-resources/
+93. Labyrinthos Tarot Reading Global Price Comparison, https://appstoreprice.org/en/apps/1155180220
+94. Tử vi luận giải miễn phí - TuviGLOBAL, https://www.tuviglobal.com/tu-vi/xem-tu-vi-luan-giai-mien-phi.html
+95. TuVi.vn: Tử Vi Cổ Học Hàng Đầu Việt Nam, https://tuvi.vn/
+96. TuviGLOBAL - Chấm lá số Tử Vi, https://www.tuviglobal.com/
+97. 5 Best Fonts for Designers (All Free for Commercial Use) - Inkyy, https://www.inkyy.com/5-fonts-of-the-week/
+98. Tailwind + Next.js: The Complete Setup Guide (2026), https://designrevision.com/blog/tailwind-nextjs-setup
+99. Tailwind CSS v4 Tutorial: Setup, @theme & Next.js 16, https://www.harshthummar.in/blog/tailwind-css-v4-design-system
+100. Be Vietnam Pro - Google Fonts, https://fonts.google.com/specimen/Be+Vietnam+Pro
+101. Font chữ tiếng Việt đẹp cho Canva: 22 font đủ dấu - ColorME, https://colorme.vn/blog/kham-pha-kho-font-tieng-viet-dep-tren-canva-ban-khong-the-bo-qua
+102. Font tiếng việt Be Vietnam Pro ( 18 font ) - Fonttiengviet.com, https://fonttiengviet.com/font/font-tieng-viet-be-vietnam-pro-18-font/
+103. Font chữ tiếng Việt đẹp: 35+ font chữ nổi bật 2026 - Điện Thoại Vui, https://dienthoaivui.com.vn/font-chu-tieng-viet
+104. 15 font Google Fonts hỗ trợ tiếng Việt và cách chọn - DFVN, https://dafont.vn/font-tieng-viet-nao-dang-thong-tri-google-fonts/
+105. Tailwind CSS Multi-Brand Theming: one codebase, many ... - mironsoft, https://www.mironsoft.de/en/blog/tailwind-multi-brand-theming-design-tokens
+106. @teispace/next-themes - npm, https://www.npmjs.com/package/@teispace/next-themes
+107. Dynamic shadcn/ui Themes in Next.js: Complete Tutorial, https://shadcnstudio.com/blog/dynamic-themes-nextjs-shadcn-ui/
+108. Dark Mode Toggle Switch and Theme Toggle - Better Design, https://better-design.com/blog/dark-mode-toggle-switch
+109. Gemini API Pricing (December 2026): Gemini 4 and 3.8 Cost per, https://www.morphllm.com/gemini-api-pricing
+110. DeepSeek API Pricing (Official 2026): V4.1 Flash & V4 Pro - Morph, https://www.morphllm.com/deepseek-api
+111. OpenAI API Pricing (2026): GPT-6.3 Astra, GPT-6.2 Astra ... - Morph, https://www.morphllm.com/openai-api-pricing
+112. Gemini API Pricing in 2026: Every Model, Tier, and Hidden Cost, https://geotoolbox.ai/blog/gemini-api-pricing
+113. Models & Pricing - DeepSeek API Docs, https://api-docs.deepseek.com/quick_start/pricing/
+114. Pricing - Claude Platform Docs, https://platform.claude.com/docs/en/about-claude/pricing
+115. Gemini API Pricing 2026: Google Models Per Million Tokens, https://agentping.io/llm-api-pricing/gemini
+116. OpenAI API pricing in 2026: what 1 million tokens costs on each, https://brandmediaworks.com/insights/openai-api-pricing
+117. Pricing | OpenAI API, https://developers.openai.com/api/docs/pricing
+118. GPT API Pricing: GPT-6, GPT-5.6 & GPT-5.5, 60–65% Off List - Kunavo, https://kunavo.com/guides/gpt-api-pricing-2026
+119. LLM API Pricing (November 2026) - AI Models - AY Automate, https://www.ayautomate.com/models/pricing
+120. Why Does DeepSeek Have the Highest API Call Volume? Real, https://help.apiyi.com/en/deepseek-v4-1-flash-openrouter-cost-boundaries-en.html
+121. Bảng giá API LLM 2026: OpenAI, Claude, Gemini, DeepSeek, https://sunteco.vn/so-sanh-gia-api-llm/
+122. 定价- Claude Platform Docs, https://platform.claude.com/docs/zh-CN/about-claude/pricing
+123. Google Gemini API Pricing Guide 2026: Flash, Pro, and Vertex AI, https://curlscape.com/blog/google-gemini-api-pricing-guide-2026
+124. AI API Pricing Comparison 2026: BEST Models Ranked - cowork.ink, https://cowork.ink/blog/ai-api-pricing-comparison/
+125. Self-Hosted LLM vs API Cost Calculator | BenchLM.ai, https://benchlm.ai/tools/self-host-calculator
+126. Ollama vs vLLM Performance: Which to Use for Self-Hosting (2026), https://www.spheron.network/blog/ollama-vs-vllm-which-to-use-for-self-hosting-an-llm-2026/
+127. Khám Phá Các Mô Hình Embeddings Mã Nguồn Mở - Evotek Careers, https://tuyendung.evotek.vn/ai-engineer-roadmap-kham-pha-cac-mo-hinh-embeddings-ma-nguon-mo-sentence-transformers-va-nhung-lua-chon-khac/
+128. Hybrid Search in PostgreSQL: The Missing Manual - ParadeDB, https://www.paradedb.com/blog/hybrid-search-in-postgresql-the-missing-manual
+129. All You Need to Know about PGVector | Part 4— Hybrid Search, https://medium.com/@aysebilgegunduz/all-you-need-to-know-about-pgvector-part-4-hybrid-search-8a655d3b0087
+130. Top Embedding Model Đáng Lựa Chọn Cho RAG 2026 - GreenNode, https://greennode.ai/blog/best-embedding-models-for-rag
+131. "Best Embedding Models in 2026: Pricing, Dimensions, and Real, https://resources.rework.com/tools/ai-data-infra/best-embedding-models-2026
+132. VN-MTEB: Vietnamese Massive Text Embedding Benchmark, https://aclanthology.org/2026.findings-eacl.86.pdf
+133. (PDF) ViRanker: A BGE-M3 & Blockwise Parallel Transformer Cross, https://www.researchgate.net/publication/395418255_ViRanker_A_BGE-M3_Blockwise_Parallel_Transformer_Cross-Encoder_for_Vietnamese_Reranking
+134. RAG Evaluation: RAGAS, Faithfulness, and LLM-as-Judge, https://arjunjaggi.com/blog/rag-evaluation
+135. Context Recall - Ragas, https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/context_recall/
+136. Datasets - Hugging Face, https://huggingface.co/datasets?other=bazi
+137. fate-bench/README_zh.md at main - GitHub, https://github.com/shunshi-ai/fate-bench/blob/main/README_zh.md
+138. Claude vs OpenAI Agent SDK vs ADK vs LangGraph - AgentixBox, https://www.agentixbox.ai/blog/claude-agent-sdk-vs-openai-agents-sdk-vs-google-adk-vs-langgraph/
+139. AI Agent Frameworks Compared: 2026 Developer Guide, https://promptessor.com/blog/ai-agent-frameworks
+140. Top 7 AI Agent Frameworks for Developers in 2026 - DEV Community, https://dev.to/thedailyagent/top-7-ai-agent-frameworks-for-developers-in-2026-3o63
+141. AI Agent Framework Comparison (2026) - RapidStackLab, https://www.rapidstacklab.com/blog/google-adk-vs-langgraph-vs-openai-agents-sdk
+142. Best Multi-Agent Frameworks in 2026 - Gurusup, https://gurusup.com/blog/best-multi-agent-frameworks-2026
+143. langgraph.checkpoint.postgres - LangChain Reference, https://reference.langchain.com/python/langgraph.checkpoint.postgres
+144. OWASP Top 10 for LLM Applications 2026: The Full List - Equixly, https://equixly.com/glossary/owasp-top-10-llm/
+145. The OWASP Top 10 for Agentic Applications 2026 - AgileAI Labs, https://agileailabs.com/owasp-top-10-agentic-applications.html
+146. OWASP Top 10 for LLM Apps 2026: AI Security Risks | Maxwell, https://www.maxwellsoftwaresolutions.com/blog/ai-security-risks
+147. OWASP Top 10 for LLM Applications 2026: Risks & Fixes - Zscaler, https://www.zscaler.com/zpedia/owasp-top-10-llm-applications
+148. LangGraph agents with Postgres: tools, retrieval, and safe SQL, https://475cumulus.com/articles/langgraph-postgres-agent
+149. Governance/policy checkpoint node pattern for LangGraph agents, https://forum.langchain.com/t/governance-policy-checkpoint-node-pattern-for-langgraph-agents/3791
+150. Durable Human-in-the-Loop AI Agents with LangGraph, PostgreSQL, https://nirajiitr.com/blog/durable-hitl-ai-workflows-langgraph-postgresql-nextjs
+151. LangGraph Persistence Explained From Scratch (Part 2) - Medium, https://medium.com/@gmshakil786/langgraph-persistence-explained-from-scratch-part-2-production-backends-human-in-the-loop-and-cf20f34ade4a
+152. Multi-tenant / per-user checkpoint querying with AsyncPostgresSaver, https://forum.langchain.com/t/multi-tenant-per-user-checkpoint-querying-with-asyncpostgressaver/2604
+153. Checkpoint Recovery and Execution-Time Authorization in LangGraph, https://forum.langchain.com/t/checkpoint-recovery-and-execution-time-authorization-in-langgraph/5106
+154. Authorization - What is the Model Context Protocol (MCP)?, https://modelcontextprotocol.io/specification/draft/basic/authorization
+155. Understanding Authorization in MCP - Model Context Protocol, https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization
+156. Authorization Security Considerations - Model Context Protocol, https://modelcontextprotocol.io/specification/draft/basic/authorization/security-considerations
+157. Understanding Authorization in MCP - Model Context Protocol, https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/authorization
+158. MCP server authorization with OAuth 2.1 - MCP Python SDK, https://py.sdk.modelcontextprotocol.io/run/authorization/
+159. Authorization - What is the Model Context Protocol (MCP)?, https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization
+160. taman-spirit/guardrail-chatbot-jev: Vietnam - Content safety ... - GitHub, https://github.com/taman-spirit/guardrail-chatbot-jev
+161. GitHub - hellogumbo/awesome-jev: A community directory of, https://github.com/hellogumbo/awesome-jev
+162. GitHub - Tarotoo-com/tarotoo-tarot-dataset: Complete 78-card Rider, https://github.com/Tarotoo-com/tarotoo-tarot-dataset
+163. Releases · Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology, https://github.com/Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology/releases
+164. GitHub Trending repos on 24 October 2026, https://github-trending-dev.vercel.app/2026-10-24/
+165. Blacik/tarot-card-meanings-78 · Datasets at Hugging Face, https://huggingface.co/datasets/Blacik/tarot-card-meanings-78
+166. README.md · Tarotoo/tarotoo-tarot-card-meanings at main, https://huggingface.co/datasets/Tarotoo/tarotoo-tarot-card-meanings/blob/main/README.md
+167. AmareshHebbar/jyotish-llm-sft · Datasets at Hugging Face, https://huggingface.co/datasets/AmareshHebbar/jyotish-llm-sft
+168. Horace-Maxwell/horosa-chart-dataset · Datasets at Hugging Face, https://huggingface.co/datasets/Horace-Maxwell/horosa-chart-dataset
+169. barissglc/tarot · Datasets at Hugging Face, https://huggingface.co/datasets/barissglc/tarot
+170. ZodiacViews/zodiac-horoscope-daily · Datasets at Hugging Face, https://huggingface.co/datasets/ZodiacViews/zodiac-horoscope-daily
+171. chloeliu/horoscope-chat · Data Studio · Datasets at Hugging Face, https://huggingface.co/datasets/chloeliu/horoscope-chat/viewer
+172. Add download_status.json · tellang/yeji-datasets at c65fcea, https://huggingface.co/datasets/tellang/yeji-datasets/commit/c65fcea0101135d1a647203c52b9c1ebf68f3b9a
+173. easterncodex (Eastern Codex) – Datasets - Hugging Face, https://huggingface.co/easterncodex/datasets
+174. arvestcv/zwds-numerology-knowledge · Datasets at Hugging Face, https://huggingface.co/datasets/arvestcv/zwds-numerology-knowledge
+175. Diffusers welcomes FLUX-2 - Hugging Face, https://huggingface.co/blog/flux-2
+176. Commits · multimodalart/1920-raider-waite-tarot-public-domain, https://huggingface.co/datasets/multimodalart/1920-raider-waite-tarot-public-domain/commits/main/output_file_2.jsonl
+177. Advanced Flux Dreambooth LoRA Training with diffusers, https://huggingface.co/blog/linoyts/new-advanced-flux-dreambooth-lora
+178. BGE_M3.ipynb - Google Colab, https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/BGE_M3.ipynb
+179. Fine-Tuning in Sentence Transformers 3 | Aurelio AI, https://www.aurelio.ai/learn/sentence-transformers-fine-tuning
+180. Colab Paid Services Pricing - Google Colab, https://colab.research.google.com/signup
+181. Colab Compute Units: What They Cost, How Long 100 Last on Each, https://fastero.com/blog/colab-compute-units
+182. Top Google Colab Alternatives (December 2026), https://www.thundercompute.com/blog/colab-alternatives-for-cheap-deep-learning-in-2025
+183. Google Colab GPU: free limits, disconnects, Pro - Masai School, https://www.masaischool.com/blog/google-colab-free-gpu-limits-and-disconnects/
+184. Google Colab Limits: Free GPU, Session Length and Idle Timeouts, https://fastero.com/blog/google-colab-limits
+185. Qwen3_(14B).ipynb - Google Colab, https://colab.research.google.com/github/unslothai/notebooks/blob/main/nb/Qwen3_(14B).ipynb
+186. Fine-tune Gemma 3 with Unsloth, https://unsloth.ai/blog/gemma3
+187. Qwen3 - How to Run & Fine-tune | Unsloth Documentation, https://unsloth.ai/docs/models/tutorials/qwen3-how-to-run-and-fine-tune
+188. How to distill an LLM: tooling, platforms and recipes (2026), https://global-distillation.com/developer
+189. SLM Fine-Tuning Master Guide | PDF | Computing - Scribd, https://www.scribd.com/document/1005781817/SLM-Fine-Tuning-Master-Guide
+190. Self-Hosted LLM: Hardware, Real Costs, and When an API Wins, https://stackbinary.io/insights/self-hosted-llm-for-business
+191. Training with Unsloth - Sentence Transformers documentation, https://sbert.net/examples/sentence_transformer/training/unsloth/README.html
+192. Fine-tune BGE-M3 - Kaggle, https://www.kaggle.com/code/qucthinanhh/fine-tune-bge-m3
+193. FLUX.1 Dev API: pricing, benchmarks & EU hosting | Lyceum, https://lyceum.technology/magazine/flux-1-dev/
+194. 5 Best Flux AI Image Generators in 2026 (No Local GPU), https://www.mage.space/blog/best-flux-ai-image-generators-2026
+195. Which FLUX Model Should You Use? FLUX.1 vs FLUX.2 vs FLUX 3, https://openart.ai/blog/flux-image-models-compared/
+196. FLUX Image Generation Models Skill for Claude Code & AI Agents, https://terminalskills.io/skills/flux-model
+197. How to train Flux LoRA models - Stable Diffusion Art, https://stable-diffusion-art.com/train-flux-lora/
+198. FLUX LoRA Training VRAM Guide - LocalForge AI, https://offlinecreator.com/guide/flux-lora-training-vram-guide
+199. Fine-Tuning FLUX.1-dev on consumer hardware and in FP8, https://colab.research.google.com/github/DerekLiu35/notebooks/blob/main/flux_lora_quant_blogpost.ipynb
+200. Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân, https://chinhphu.vn/?pageid=27160&docid=214590&classid=1&typegroupid=3
+201. Nghị định số 13/2023/NĐ-CP Bảo vệ dữ liệu cá nhân, https://phapluat.gov.vn/legal-documents/161106
+202. Dùng AI dự báo nghỉ việc để quyết định nhân sự: Doanh nghiệp cần, https://privacycompliance.vn/vi/bai-viet-sach/dung-ai-du-bao-nghi-viec-de-quyet-dinh-nhan-su-doanh-nghiep-can-luu-y-gi/
+203. Nghị định 356/2025/NĐ-CP: Quy định chi tiết Luật Bảo vệ dữ liệu cá, https://luatvietnam.vn/dan-su/nghi-dinh-356-2025-nd-cp-quy-dinh-chi-tiet-luat-bao-ve-du-lieu-ca-nhan-422896-d1.html
+204. Nghị định 330/2026/NĐ-CP quy định xử phạt vi phạm Luật Bảo ... - EY, https://www.ey.com/content/dam/ey-unified-site/ey-com/vi-vn/technical/tax/documents/ey-vn-decree-330-providing-sanctions-for-personal-data-protection.pdf
+205. Luật Bảo vệ dữ liệu cá nhân năm 2025 số 91/2025/QH15: Toàn văn, https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Luat-Bao-ve-du-lieu-ca-nhan-2025-so-91-2025-QH15-625628.aspx
+206. Luật Bảo vệ dữ liệu cá nhân mới - PwC, https://www.pwc.com/vn/vn/publications/2025/250811-personal-data-protection-law.pdf
+207. CÔNG BÁO/Số 40/Ngày 22-01-2026 5 LUẬT TRÍ TUỆ NHÂN TẠO, https://congbaocdn.chinhphu.vn/180507251028987904/2026/1/26/l134signed-176941401701024378539.pdf
+208. Luật Trí tuệ nhân tạo 2025 số 134/2025/QH15 - Toàn văn mới nhất, https://thuvienphapluat.vn/van-ban/Cong-nghe-thong-tin/Luat-Tri-tue-nhan-tao-2025-so-134-2025-QH15-679013.aspx
+209. Luật Trí tuệ nhân tạo 2025, số 134/2025/QH15 - LuatVietnam, https://luatvietnam.vn/khoa-hoc/luat-tri-tue-nhan-tao-2025-so-134-2025-qh15-422299-d1.html
+210. Will Stripe accept a psychic or tarot business? - Aventide is AI, https://aventide.ai/answers/will-stripe-accept-a-psychic-or-tarot-business
+211. Stripe wants to ban me for doing tarot readings. How can I solve this?, https://www.reddit.com/r/stripe/comments/1p6w2yw/stripe_wants_to_ban_me_for_doing_tarot_readings/
+212. Stripe bans witches, tarot readers, occult from using their payment, https://www.reddit.com/r/WitchesVsPatriarchy/comments/qkyvke/stripe_bans_witches_tarot_readers_occult_from/
+213. 1. About these terms 2. APM Prohibited Activities, https://www.paypalobjects.com/marketing/ua/OA/apm-tnc/en-CA-092925.pdf
+214. Religious beliefs in personalized advertising - Google Help, https://support.google.com/adspolicy/answer/16701958?hl=en
+215. Ad Account Policies - Malu Agency, https://www.malu.agency/ad-policies
+216. Why Spiritual Coaching Ads Are Restricted on Google & Meta, https://euskalconseil.com/en/why-spiritual-coaching-ads-are-restricted-on-google-and-meta
+217. Tăng cường quản lý hoạt động mê tín dị đoan, bói toán, lợi dụng, https://quangtrung.thanhhoa.gov.vn/van-hoa-xa-hoi/tang-cuong-quan-ly-hoat-dong-me-tin-di-doan-boi-toan-loi-dung-phong-thuy-de-truc-loi-tren-khong-gian-mang-807360

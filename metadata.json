@@ -1,0 +1,6 @@
+{
+  "name": "Minh Kính — Eastern & Western Metaphysics",
+  "description": "Self-hosted Neuro-Symbolic Eastern & Western metaphysics sanctuary uniting Zi Wei Dou Shu (UTC+7), BaZi Four Pillars, Western Natal Chart, 12 Zodiac Signs, and 78-card 3D Tarot with PostgreSQL pgvector Hybrid RAG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
