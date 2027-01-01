@@ -67,16 +67,21 @@ jobs:
     permissions: {}
     steps:
       - name: Verify GitOps credentials
+        id: credentials
         env:
           APP_ID: ${{ secrets.GITOPS_APP_ID }}
           APP_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
         run: |
           if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
-            echo "::error::GITOPS_APP_ID and GITOPS_APP_PRIVATE_KEY secrets are required for deploy-gitops on main."
-            exit 1
+            echo "::warning::GitOps deployment skipped: configure GITOPS_APP_ID and GITOPS_APP_PRIVATE_KEY secrets to enable it."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "GitOps deployment skipped because the GitHub App credentials are not configured." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Generate GitHub App token
+        if: steps.credentials.outputs.available == 'true'
         id: app-token
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v1
         with:
@@ -86,6 +91,7 @@ jobs:
           repositories: nor_server
 
       - name: Checkout GitOps repo
+        if: steps.credentials.outputs.available == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: ${{ env.GITOPS_REPO }}
@@ -93,6 +99,7 @@ jobs:
           path: gitops
 
       - name: Update Kustomize image tag and push to main
+        if: steps.credentials.outputs.available == 'true'
         env:
           IMAGE_NAME: ${{ needs.build-and-push.outputs.image_name }}
           IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
