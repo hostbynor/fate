@@ -62,3 +62,17 @@ test('Built-in RAG seed corpus includes >= 115 atomic units covering all 5 disci
   assert.ok(systems.has('zodiac'));
   assert.ok(systems.has('tarot'));
 });
+
+test('Guardrails block off-topic coding/homework requests while allowing career chart questions', () => {
+  const codeRes = evaluateInputGuardrails('Viết code Python tính số Fibonacci bằng quy hoạch động');
+  assert.equal(codeRes.blocked, true);
+  assert.equal(codeRes.category, 'off_topic');
+
+  const mathRes = evaluateInputGuardrails('Giải phương trình bậc 2 giúp mình');
+  assert.equal(mathRes.blocked, true);
+  assert.equal(mathRes.category, 'off_topic');
+
+  const careerRes = evaluateInputGuardrails('Mình làm lập trình viên thì cung Quan Lộc lá số này có hợp không?');
+  assert.equal(careerRes.blocked, false);
+  assert.equal(careerRes.category, 'safe');
+});

@@ -230,13 +230,7 @@ export function JournalView() {
             onClick={() => openAuthModal()}
             className="px-4 py-2 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 cursor-pointer shrink-0"
           >
-            {authMode === 'oidc'
-              ? lang === 'vi'
-                ? 'Đăng nhập với HostByNor SSO'
-                : 'Sign in with HostByNor SSO'
-              : lang === 'vi'
-                ? 'Đăng nhập để đồng bộ'
-                : 'Sign in to Sync'}
+            {lang === 'vi' ? 'Đăng nhập / Đăng ký' : 'Sign In / Register'}
           </button>
         )}
       </header>

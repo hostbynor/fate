@@ -13,7 +13,7 @@ import {
   getAuthenticatedUserByRawToken,
   verifySameOriginMutation,
 } from './auth-server.ts';
-import { buildSystemInstruction } from '../ai/gemini.ts';
+import { buildSystemInstruction, stripInlineSourceTags } from '../ai/gemini.ts';
 
 function makeRequest(url: string, headers: Record<string, string> = {}): NextRequest {
   return new NextRequest(url, { method: 'POST', headers });
@@ -164,6 +164,8 @@ describe('Security Controls: Server Token Helper & AI Prompt Lock', () => {
     });
     assert.match(viPrompt, /TUYỆT ĐỐI KHÔNG nhắc tới/);
     assert.match(viPrompt, /Tuyệt vời! Hãy cùng khám phá/);
+    assert.match(viPrompt, /100–180 chữ/);
+    assert.match(viPrompt, /TUYỆT ĐỐI KHÔNG chèn các ký hiệu trích dẫn/);
 
     const enPrompt = buildSystemInstruction({
       system: 'western',
@@ -172,6 +174,12 @@ describe('Security Controls: Server Token Helper & AI Prompt Lock', () => {
       readingMode: 'academic',
     });
     assert.match(enPrompt, /NEVER mention technical terms/);
+    assert.match(enPrompt, /NEVER insert inline bracketed citation tags/);
+
+    assert.equal(
+      stripInlineSourceTags('Tại cung Mệnh [Nguồn 1], sao Thái Âm [Nguồn 1, 2] cho thấy [Source 3].'),
+      'Tại cung Mệnh, sao Thái Âm cho thấy.',
+    );
   });
 
   it('validates chat sessionId format strictly (blocks traversal/injection)', () => {
