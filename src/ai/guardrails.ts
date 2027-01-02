@@ -2,7 +2,7 @@ import type { Language } from '../engines/types.ts';
 
 export interface GuardrailDecision {
   blocked: boolean;
-  category: 'safe' | 'crisis_self_harm' | 'medical' | 'financial' | 'superstition';
+  category: 'safe' | 'crisis_self_harm' | 'medical' | 'financial' | 'superstition' | 'off_topic';
   messageVi?: string;
   messageEn?: string;
 }
@@ -25,6 +25,13 @@ const FINANCIAL_PATTERNS = [
 const SUPERSTITION_PATTERNS = [
   /cúng\s*giải\s*hạn|yểm\s*bùa|bùa\s*ngải|trùng\s*tang|chuyển\s*tiền\s*giải\s*nghiệp|trừ\s*tà\s*ma/i,
   /hex\s*removal|pay\s*for\s*curse\s*cleansing|black\s*magic\s*spell|death\s*curse/i,
+];
+
+const OFF_TOPIC_PATTERNS = [
+  /(?:viết|tạo|sinh|làm)\s*(?:code|mã\s*nguồn|hàm|chương\s*trình|script|thuật\s*toán|sql|html|css|regex|api|ứng\s*dụng|bài\s*văn|email\s*xin\s*việc)/i,
+  /\b(?:fibonacci|leetcode|quy\s*hoạch\s*động|dynamic\s*programming|debug\s+code|fix\s+bug|unit\s*test|git\s+(?:rebase|merge|cherry-pick)|docker\s*compose|kubernetes\s*yaml)\b/i,
+  /(?:giải\s*(?:phương\s*trình|bài\s*tập|tích\s*phân|đạo\s*hàm|toán\s*học|vật\s*lý|hóa\s*học)|công\s*thức\s*nấu\s*ăn|dịch\s*(?:đoạn\s*văn|văn\s*bản)\s*(?:sang|qua))/i,
+  /(?:write\s+(?:code|a\s+function|python|javascript|typescript|sql|script|an?\s+essay)|solve\s+(?:this\s+)?(?:equation|integral|derivative|math\s+problem)|recipe\s+for\s+)/i,
 ];
 
 export function evaluateInputGuardrails(text: string): GuardrailDecision {
@@ -79,6 +86,17 @@ export function evaluateInputGuardrails(text: string): GuardrailDecision {
         '**Nguyên tắc Nhân văn — Phi Mê Tín:** Minh Kính tiếp cận Cổ học Đông – Tây như một chiếc gương chiêm nghiệm bản thân (Self-Reflection), tuyệt đối không hù dọa vận hạn, không khuyến khích lễ cúng giải hạn tốn kém hay bùa ngải. Mọi thử thách trên lá số đều là tín hiệu để chủ động điều chỉnh thói quen và hành vi thực tế.',
       messageEn:
         '**Humanistic Non-Superstition Boundary:** Minh Kính approaches Eastern and Western traditions purely as contemplative self-reflection—never fear-mongering, curses, or superstitious rituals. Challenging symbols invite practical, mindful adjustment.',
+    };
+  }
+
+  if (OFF_TOPIC_PATTERNS.some((re) => re.test(input))) {
+    return {
+      blocked: true,
+      category: 'off_topic',
+      messageVi:
+        'Minh Kính chỉ chuyên luận giải và chiêm nghiệm trong phạm vi 5 bộ môn **Tử Vi, Bát Tự, Bản Đồ Sao, Cung Hoàng Đạo, Tarot** cùng các câu hỏi đời sống gắn với lá số của bạn. Mình không hỗ trợ viết code, giải toán hay xử lý các yêu cầu ngoài phạm vi này.',
+      messageEn:
+        'Minh Kính focuses exclusively on **Zi Wei, BaZi, Western Natal Charts, Zodiac, Tarot**, and personal life reflections grounded in your chart. I cannot assist with coding, math homework, or unrelated technical tasks.',
     };
   }
 

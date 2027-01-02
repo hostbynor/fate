@@ -13,7 +13,6 @@ import {
   Send,
   Sparkles,
   Trash2,
-  UserPlus,
   X,
 } from 'lucide-react';
 import { useAppContext } from './AppContext.tsx';
@@ -57,6 +56,26 @@ const SYSTEM_SHORT_LABELS: Record<SystemKey, { vi: string; en: string }> = {
   cross_system: { vi: 'Song Hệ', en: 'Cross-System' },
 };
 
+const INLINE_SOURCE_TAG_RE = /\s*\[(?:nguồn|source)\s*\d+(?:\s*[,;&–-]\s*(?:(?:nguồn|source)\s*)?\d+)*\]/gi;
+
+function cleanDisplayContent(text: string): string {
+  return text
+    .replace(INLINE_SOURCE_TAG_RE, '')
+    .replace(/[ \t]+([.,;:!?])/g, '$1');
+}
+
+const COMPOSING_PHASES_VI = [
+  'Đang đọc lá số...',
+  'Đang đối chiếu...',
+  'Đang soạn câu trả lời...',
+];
+
+const COMPOSING_PHASES_EN = [
+  'Reading your chart...',
+  'Cross-referencing...',
+  'Composing response...',
+];
+
 export function AiSidepanel() {
   const { lang, readingMode, setReadingMode, currentUser, authStatus, authMode, openAuthModal } =
     useAppContext();
@@ -80,10 +99,19 @@ export function AiSidepanel() {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
-  const [activeStreamingTurnId, setActiveStreamingTurnId] = useState<string | null>(null);
+  const [streamingTurnId, setStreamingTurnId] = useState<string | null>(null);
+  const [composingPhaseIdx, setComposingPhaseIdx] = useState(0);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [expandedCitations, setExpandedCitations] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (!isStreaming) return;
+    const timer = window.setInterval(() => {
+      setComposingPhaseIdx((prev) => (prev + 1) % COMPOSING_PHASES_VI.length);
+    }, 1600);
+    return () => window.clearInterval(timer);
+  }, [isStreaming]);
 
   const lastDividerSystemRef = useRef<SystemKey | null>(null);
   const lastUserIdRef = useRef<number | null | undefined>(currentUser?.id);
@@ -252,7 +280,8 @@ export function AiSidepanel() {
 
       const userTurnId = `u-${Date.now()}`;
       const assistantTurnId = `a-${Date.now() + 1}`;
-      setActiveStreamingTurnId(assistantTurnId);
+      setComposingPhaseIdx(0);
+      setStreamingTurnId(assistantTurnId);
       setTurns((prev) => [
         ...prev,
         { id: userTurnId, role: 'user', content: userDisplay },
@@ -385,7 +414,7 @@ export function AiSidepanel() {
         }
       } finally {
         setIsStreaming(false);
-        setActiveStreamingTurnId(null);
+        setStreamingTurnId(null);
       }
     },
     [
@@ -444,7 +473,7 @@ export function AiSidepanel() {
     : [];
 
   const panelInner = (
-    <div className="flex flex-col h-full min-w-0 bg-surface text-ink">
+    <div className="flex flex-col h-full w-full min-w-0 overflow-hidden bg-surface text-ink">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-hairline shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -555,7 +584,7 @@ export function AiSidepanel() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            {lang === 'vi' ? 'Tâm lý đời thường' : 'Everyday Psychology'}
+            {lang === 'vi' ? 'Ngắn gọn' : 'Concise'}
           </button>
           <button
             type="button"
@@ -566,7 +595,7 @@ export function AiSidepanel() {
                 : 'text-muted hover:text-ink'
             }`}
           >
-            {lang === 'vi' ? 'Học thuật cổ thư' : 'Classical Academic'}
+            {lang === 'vi' ? 'Chi tiết' : 'Detailed'}
           </button>
         </div>
       </div>
@@ -603,26 +632,8 @@ export function AiSidepanel() {
               className="w-full py-2.5 px-4 text-xs font-medium rounded-md bg-accent text-accent-ink hover:opacity-90 inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>
-                {authMode === 'oidc'
-                  ? lang === 'vi'
-                    ? 'Đăng nhập với HostByNor SSO'
-                    : 'Sign in with HostByNor SSO'
-                  : lang === 'vi'
-                    ? 'Đăng nhập'
-                    : 'Sign In'}
-              </span>
+              <span>{lang === 'vi' ? 'Đăng nhập / Đăng ký' : 'Sign In / Register'}</span>
             </button>
-            {authMode !== 'oidc' && (
-              <button
-                type="button"
-                onClick={() => openAuthModal('register')}
-                className="w-full py-2.5 px-4 text-xs font-medium rounded-md border border-hairline bg-bg hover:border-accent text-ink inline-flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5 text-accent" />
-                <span>{lang === 'vi' ? 'Tạo tài khoản mới' : 'Create Account'}</span>
-              </button>
-            )}
           </div>
         </div>
       ) : showHistory ? (
@@ -684,7 +695,7 @@ export function AiSidepanel() {
       ) : (
         <>
           {/* Chat timeline */}
-          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 min-w-0">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-4 space-y-4 min-w-0">
             {turns.length === 0 ? (
               <div className="space-y-4 py-2">
                 <p className="text-xs text-muted leading-relaxed">
@@ -737,18 +748,48 @@ export function AiSidepanel() {
                 }
 
                 const isCitOpen = Boolean(expandedCitations[turn.id]);
+                const isActiveStreamTurn = isStreaming && turn.id === streamingTurnId;
+                const displayContent = turn.content ? cleanDisplayContent(turn.content) : '';
+                const composingLabel =
+                  lang === 'vi'
+                    ? COMPOSING_PHASES_VI[composingPhaseIdx]
+                    : COMPOSING_PHASES_EN[composingPhaseIdx];
+
                 return (
                   <div key={turn.id} className="space-y-2 min-w-0">
-                    <div className="rounded-lg border border-hairline bg-bg px-3.5 py-3 text-xs leading-relaxed break-words">
-                      {turn.content ? (
+                    <div className="rounded-lg border border-hairline bg-bg px-3.5 py-3 text-xs leading-relaxed break-words min-w-0 overflow-hidden">
+                      {displayContent ? (
                         <div className="reading-prose text-xs break-words">
-                          <Markdown>{turn.content}</Markdown>
+                          <Markdown>{displayContent}</Markdown>
+                          {isActiveStreamTurn && (
+                            <span
+                              aria-label={lang === 'vi' ? 'Đang viết...' : 'Typing...'}
+                              className="ai-stream-caret"
+                            />
+                          )}
                         </div>
-                      ) : isStreaming && turn.id === activeStreamingTurnId ? (
-                        <span className="inline-flex items-center gap-1.5 text-muted">
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>{lang === 'vi' ? 'Đang luận giải...' : 'Synthesizing...'}</span>
-                        </span>
+                      ) : isActiveStreamTurn ? (
+                        <div
+                          data-ai-composing
+                          className="space-y-2.5 py-0.5"
+                          aria-live="polite"
+                        >
+                          <div className="flex items-center gap-2 text-muted">
+                            <span className="inline-flex items-center gap-1" aria-hidden="true">
+                              <span className="ai-typing-dot" style={{ animationDelay: '0ms' }} />
+                              <span className="ai-typing-dot" style={{ animationDelay: '180ms' }} />
+                              <span className="ai-typing-dot" style={{ animationDelay: '360ms' }} />
+                            </span>
+                            <span className="text-[11px] font-medium text-ink/80">
+                              {composingLabel}
+                            </span>
+                          </div>
+                          <div className="space-y-1.5" aria-hidden="true">
+                            <div className="ai-shimmer-bar h-2.5 w-[92%] rounded-full" />
+                            <div className="ai-shimmer-bar h-2.5 w-[78%] rounded-full" />
+                            <div className="ai-shimmer-bar h-2.5 w-[56%] rounded-full" />
+                          </div>
+                        </div>
                       ) : null}
                     </div>
 
@@ -860,7 +901,7 @@ export function AiSidepanel() {
       <aside
         aria-label={lang === 'vi' ? 'Trợ lý Minh Kính' : 'Minh Kính Assistant'}
         style={{ width: panelWidth }}
-        className="hidden lg:flex sticky top-16 h-[calc(100vh-4rem)] shrink-0 border-l border-hairline bg-surface flex-col relative z-20"
+        className="hidden lg:flex sticky top-16 h-[calc(100vh-4rem)] shrink-0 border-l border-hairline bg-surface flex-col relative z-20 overflow-hidden"
       >
         <div
           role="separator"
@@ -881,7 +922,7 @@ export function AiSidepanel() {
         />
         <aside
           aria-label={lang === 'vi' ? 'Trợ lý Minh Kính' : 'Minh Kính Assistant'}
-          className="relative z-10 w-full max-w-md h-full border-l border-hairline bg-surface shadow-2xl flex flex-col"
+          className="relative z-10 w-full max-w-md h-full border-l border-hairline bg-surface shadow-2xl flex flex-col overflow-hidden"
         >
           {panelInner}
         </aside>

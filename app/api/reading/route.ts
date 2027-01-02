@@ -8,6 +8,7 @@ import {
   getCachedReading,
   saveCachedReading,
   streamGeminiReading,
+  stripInlineSourceTags,
 } from '../../../src/ai/gemini.ts';
 import { retrieveHybridKnowledge, type RetrievedCitation } from '../../../src/rag/retriever.ts';
 import { requireAuthenticatedUser, verifySameOriginMutation } from '../../../src/lib/auth-server.ts';
@@ -130,6 +131,7 @@ export async function POST(req: NextRequest) {
   if (!input.bypassCache && !isMultiTurnOrMultiContext) {
     const cached = await getCachedReading(cacheKey);
     if (cached) {
+      const cleanCached = stripInlineSourceTags(cached.content);
       await db
         .insert(chatMessages)
         .values([
@@ -146,7 +148,7 @@ export async function POST(req: NextRequest) {
             sessionId,
             system: input.system,
             role: 'assistant',
-            content: cached.content,
+            content: cleanCached,
             citationsJson: cached.citationsJson ?? [],
           },
         ])
@@ -166,7 +168,7 @@ export async function POST(req: NextRequest) {
               }),
             ),
           );
-          const chunks = cached.content.match(/[\s\S]{1,120}(\s|$)/g) ?? [cached.content];
+          const chunks = cleanCached.match(/[\s\S]{1,120}(\s|$)/g) ?? [cleanCached];
           for (const chunk of chunks) {
             controller.enqueue(enc.encode(formatSse('delta', { text: chunk })));
           }
@@ -322,6 +324,7 @@ export async function POST(req: NextRequest) {
       );
 
       try {
+        let pendingTagBuf = '';
         for await (const step of streamGeminiReading({
           prompt,
           systemInstruction,
@@ -341,10 +344,31 @@ export async function POST(req: NextRequest) {
             );
           }
           if (step.delta) {
-            fullText += step.delta;
-            controller.enqueue(enc.encode(formatSse('delta', { text: step.delta })));
+            pendingTagBuf += step.delta;
+            const lastOpen = pendingTagBuf.lastIndexOf('[');
+            const hasUnclosedTag =
+              lastOpen !== -1 &&
+              pendingTagBuf.indexOf(']', lastOpen) === -1 &&
+              pendingTagBuf.length - lastOpen <= 32;
+            const readyPart = hasUnclosedTag ? pendingTagBuf.slice(0, lastOpen) : pendingTagBuf;
+            pendingTagBuf = hasUnclosedTag ? pendingTagBuf.slice(lastOpen) : '';
+            if (readyPart) {
+              const cleaned = stripInlineSourceTags(readyPart);
+              if (cleaned) {
+                fullText += cleaned;
+                controller.enqueue(enc.encode(formatSse('delta', { text: cleaned })));
+              }
+            }
           }
         }
+        if (pendingTagBuf) {
+          const cleanedTail = stripInlineSourceTags(pendingTagBuf);
+          if (cleanedTail) {
+            fullText += cleanedTail;
+            controller.enqueue(enc.encode(formatSse('delta', { text: cleanedTail })));
+          }
+        }
+        fullText = stripInlineSourceTags(fullText);
 
         if (fullText.trim().length > 0) {
           if (fullText.trim().length > 20 && !isMultiTurnOrMultiContext) {

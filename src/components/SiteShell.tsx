@@ -234,8 +234,10 @@ export function SiteShell({
         )}
       </header>
 
-      <div className="border-b border-hairline bg-surface/60">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+      <div className="flex flex-1 min-h-0">
+        <div className="flex-1 min-w-0 flex flex-col">
+          <div className="border-b border-hairline bg-surface/60">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="font-medium text-ink">{activeProfile.name}</span>
             <span aria-hidden="true">·</span>
@@ -314,8 +316,6 @@ export function SiteShell({
         </div>
       </div>
 
-      <div className="flex flex-1 min-h-0">
-        <div className="flex-1 min-w-0 flex flex-col">
           <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-8 sm:py-10">
             {children}
           </main>
@@ -476,7 +476,7 @@ export function SiteShell({
                       readingMode === 'psychology' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'
                     }`}
                   >
-                    {lang === 'vi' ? 'Tâm lý' : 'Everyday'}
+                    {lang === 'vi' ? 'Ngắn gọn' : 'Concise'}
                   </button>
                   <button
                     type="button"
@@ -485,7 +485,7 @@ export function SiteShell({
                       readingMode === 'academic' ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'
                     }`}
                   >
-                    {lang === 'vi' ? 'Cổ thư' : 'Academic'}
+                    {lang === 'vi' ? 'Chi tiết' : 'Detailed'}
                   </button>
                 </div>
               </div>

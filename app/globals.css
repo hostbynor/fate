@@ -234,6 +234,33 @@ body {
   font-weight: 600;
 }
 
+.reading-prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+.reading-prose code {
+  word-break: break-word;
+}
+
+.reading-prose pre code {
+  word-break: normal;
+  white-space: pre;
+}
+
+.reading-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* =========================================================================
    Theme-Matched Slim Scrollbars & Utilities
    ========================================================================= */
@@ -371,12 +398,74 @@ input[type="number"] {
   animation: tarot-deal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes ai-typing-bounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@keyframes ai-shimmer-sweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ai-caret-blink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.ai-typing-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  animation: ai-typing-bounce 1.2s ease-in-out infinite;
+}
+
+.ai-shimmer-bar {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ink) 7%, transparent) 25%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 50%,
+    color-mix(in srgb, var(--ink) 7%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: ai-shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+.ai-stream-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background-color: var(--accent);
+  animation: ai-caret-blink 0.9s steps(1, end) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-tarot-riffle-left,
   .animate-tarot-riffle-right,
   .animate-tarot-gather-sheen,
   .animate-tarot-fan-pulse,
-  .animate-tarot-deal-in {
+  .animate-tarot-deal-in,
+  .ai-typing-dot,
+  .ai-shimmer-bar,
+  .ai-stream-caret {
     animation: none !important;
   }
   .tarot-card-inner {
